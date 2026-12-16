@@ -8,8 +8,8 @@
     <style>
         :root {
             --bg-main: #09090e;
-            --bg-card: rgba(20, 20, 31, 0.84);
-            --bg-elevated: rgba(34, 34, 52, 0.8);
+            --bg-card: rgba(20, 20, 31, 0.86);
+            --bg-elevated: rgba(34, 34, 52, 0.82);
             --text-main: #ffffff;
             --text-muted: #9898b4;
             --accent: #ff2a38;
@@ -23,8 +23,8 @@
 
         [data-theme="light"] {
             --bg-main: #eef1f6;
-            --bg-card: rgba(255, 255, 255, 0.9);
-            --bg-elevated: rgba(235, 238, 245, 0.92);
+            --bg-card: rgba(255, 255, 255, 0.92);
+            --bg-elevated: rgba(235, 238, 245, 0.94);
             --text-main: #14161a;
             --text-muted: #5c6270;
             --accent: #1d6ef2;
@@ -38,8 +38,8 @@
 
         [data-theme="red"] {
             --bg-main: #0e0305;
-            --bg-card: rgba(28, 7, 11, 0.86);
-            --bg-elevated: rgba(45, 11, 18, 0.84);
+            --bg-card: rgba(28, 7, 11, 0.88);
+            --bg-elevated: rgba(45, 11, 18, 0.86);
             --text-main: #fff2f4;
             --text-muted: #cc8b95;
             --accent: #ff1744;
@@ -53,8 +53,8 @@
 
         [data-theme="green"] {
             --bg-main: #030d07;
-            --bg-card: rgba(8, 28, 16, 0.86);
-            --bg-elevated: rgba(15, 46, 27, 0.84);
+            --bg-card: rgba(8, 28, 16, 0.88);
+            --bg-elevated: rgba(15, 46, 27, 0.86);
             --text-main: #ebfff2;
             --text-muted: #7eb894;
             --accent: #00e676;
@@ -68,8 +68,8 @@
 
         [data-theme="yellow"] {
             --bg-main: #0e0c03;
-            --bg-card: rgba(28, 24, 7, 0.86);
-            --bg-elevated: rgba(46, 39, 12, 0.85);
+            --bg-card: rgba(28, 24, 7, 0.88);
+            --bg-elevated: rgba(46, 39, 12, 0.86);
             --text-main: #fffbeb;
             --text-muted: #c4b578;
             --accent: #ffd600;
@@ -83,8 +83,8 @@
 
         [data-theme="purple"] {
             --bg-main: #090410;
-            --bg-card: rgba(21, 10, 34, 0.86);
-            --bg-elevated: rgba(36, 17, 56, 0.85);
+            --bg-card: rgba(21, 10, 34, 0.88);
+            --bg-elevated: rgba(36, 17, 56, 0.86);
             --text-main: #f8efff;
             --text-muted: #ad8cc9;
             --accent: #b388ff;
@@ -217,12 +217,6 @@
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            background: #f59e0b;
-            box-shadow: 0 0 8px #f59e0b;
-            transition: all 0.3s;
-        }
-
-        .status-dot.online {
             background: #22c55e;
             box-shadow: 0 0 10px #22c55e;
             animation: pulseDot 2s infinite;
@@ -585,11 +579,11 @@
         }
 
         .card-fallback-label {
-            font-size: 26px;
+            font-size: 24px;
             font-weight: 900;
             color: var(--accent);
             text-align: center;
-            padding: 12px;
+            padding: 14px;
         }
 
         .table-grid {
@@ -868,13 +862,12 @@
 
     let tempAvatar = profile.avatar;
     let selectedTheme = profile.theme;
-    let totalCardsFound = 0;
+    let availableCardNums = [];
     let loadedSituations = [];
     let ws = null;
     let pingInterval = null;
     let currentState = null;
 
-    // Локальный движок (автоматически включается, если WebSocket Render недоступен)
     const LocalEngine = {
         active: false,
         state: null,
@@ -900,7 +893,7 @@
                     rounds: Number(settings.rounds) || 5,
                     turn_time: Number(settings.turn_time) || 30,
                     vote_time: Number(settings.vote_time) || 20,
-                    total_cards: Math.max(1, Number(settings.total_cards) || 15)
+                    total_cards: Math.max(5, Number(settings.total_cards) || 12)
                 },
                 phase: 'lobby',
                 current_round: 0,
@@ -959,7 +952,7 @@
                         for (let i = 1; i <= maxC; i++) {
                             if (!this.usedCards.includes(i)) pool.push(i);
                         }
-                        if (!pool.length) pool = [1];
+                        if (!pool.length) pool = [1, 2, 3, 4, 5];
                     }
                     const card = pool[Math.floor(Math.random() * pool.length)];
                     this.usedCards.push(card);
@@ -1016,7 +1009,8 @@
             this.pushState();
             this.timerId = setInterval(() => {
                 this.state.timer -= 1;
-                document.getElementById('gameTimer').innerText = Math.max(0, this.state.timer);
+                const el = document.getElementById('gameTimer');
+                if (el) el.innerText = Math.max(0, this.state.timer);
                 if (this.state.timer <= 0) {
                     this.finishPlayingPhase();
                 }
@@ -1048,7 +1042,6 @@
             this.state.phase = 'voting';
             this.state.timer = this.state.settings.vote_time;
 
-            // Боты голосуют
             this.state.players.forEach(p => {
                 if (p.is_bot) {
                     const targets = this.state.players.filter(t => t.id !== p.id);
@@ -1063,7 +1056,8 @@
             this.pushState();
             this.timerId = setInterval(() => {
                 this.state.timer -= 1;
-                document.getElementById('gameTimer').innerText = Math.max(0, this.state.timer);
+                const el = document.getElementById('gameTimer');
+                if (el) el.innerText = Math.max(0, this.state.timer);
                 if (this.state.timer <= 0) {
                     this.finishVotingPhase();
                 }
@@ -1103,7 +1097,8 @@
             this.pushState();
             this.timerId = setInterval(() => {
                 this.state.timer -= 1;
-                document.getElementById('gameTimer').innerText = Math.max(0, this.state.timer);
+                const el = document.getElementById('gameTimer');
+                if (el) el.innerText = Math.max(0, this.state.timer);
                 if (this.state.timer <= 0) {
                     this.startRound(this.state.current_round + 1);
                 }
@@ -1148,11 +1143,8 @@
         await detectCardsInFolder();
     });
 
-    function setConnectionStatus(mode, label) {
-        const dot = document.getElementById('statusDot');
-        const txt = document.getElementById('statusText');
-        dot.classList.toggle('online', mode === 'online');
-        txt.innerText = label;
+    function setConnectionStatus(label) {
+        document.getElementById('statusText').innerText = label;
     }
 
     function showToast(msg) {
@@ -1160,7 +1152,7 @@
         t.innerText = msg;
         t.style.display = 'block';
         clearTimeout(window._toastTimer);
-        window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
+        window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3000);
     }
 
     function showScreen(id) {
@@ -1261,8 +1253,8 @@
     }
 
     async function detectCardsInFolder() {
-        let count = 0;
-        for (let nextNum = 1; nextNum <= 50; nextNum++) {
+        const found = [];
+        for (let nextNum = 1; nextNum <= 15; nextNum++) {
             const exists = await new Promise(resolve => {
                 const img = new Image();
                 img.onload = () => resolve(true);
@@ -1270,23 +1262,23 @@
                 img.src = `cart/${nextNum}.png`;
             });
             if (exists) {
-                count = nextNum;
+                found.push(nextNum);
             } else {
                 break;
             }
         }
-        totalCardsFound = count;
-        document.getElementById('cardsDetectedInfo').innerText = `• Карт в колоде: ${count} шт.`;
+        availableCardNums = found;
+        document.getElementById('cardsDetectedInfo').innerText = `• Карт в папке cart/: ${found.length}`;
     }
 
     function renderCardContent(cardNum) {
-        if (totalCardsFound > 0 && cardNum <= totalCardsFound) {
+        if (availableCardNums.includes(cardNum)) {
             return `<img src="cart/${cardNum}.png" alt="Карта ${cardNum}">`;
         }
-        return `<div class="card-fallback-label">МЕМ #${cardNum}<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">cart/${cardNum}.png</div></div>`;
+        return `<div class="card-fallback-label">МЕМ #${cardNum}<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Добавь cart/${cardNum}.png</div></div>`;
     }
 
-    function tryConnectWithFallback(onServerOpen, onFallbackLocal) {
+    function connectWithFallback(onServerOpen, onFallbackLocal) {
         if (LocalEngine.active) {
             onFallbackLocal();
             return;
@@ -1296,15 +1288,14 @@
             return;
         }
 
-        setConnectionStatus('connecting', 'Связь с сервером...');
         let settled = false;
+        let socket = null;
 
-        let socket;
         try {
             socket = new WebSocket(`${SERVER_WS_URL}/ws/${playerId}`);
         } catch (e) {
             settled = true;
-            setConnectionStatus('online', 'Локальный режим');
+            setConnectionStatus('Локальный движок');
             onFallbackLocal();
             return;
         }
@@ -1312,19 +1303,18 @@
         const guardTimer = setTimeout(() => {
             if (!settled) {
                 settled = true;
-                try { socket.close(); } catch (e) {}
-                setConnectionStatus('online', 'Локальный режим');
-                showToast('Сервер Render недоступен — запущен локальный режим с ботами');
+                try { socket.onclose = null; socket.onerror = null; socket.close(); } catch (e) {}
+                setConnectionStatus('Локальный движок');
                 onFallbackLocal();
             }
-        }, 3500);
+        }, 2200);
 
         socket.onopen = () => {
             if (settled) return;
             settled = true;
             clearTimeout(guardTimer);
             ws = socket;
-            setConnectionStatus('online', 'Онлайн (Render)');
+            setConnectionStatus('Онлайн (Render)');
             if (pingInterval) clearInterval(pingInterval);
             pingInterval = setInterval(() => {
                 if (ws && ws.readyState === WebSocket.OPEN) {
@@ -1344,7 +1334,8 @@
                 closeSocketCleanly();
                 showScreen('screen-menu');
             } else if (data.type === 'timer_tick') {
-                document.getElementById('gameTimer').innerText = data.timer;
+                const el = document.getElementById('gameTimer');
+                if (el) el.innerText = data.timer;
             } else if (data.type === 'room_state') {
                 currentState = data;
                 renderRoomState(data);
@@ -1355,8 +1346,7 @@
             if (!settled) {
                 settled = true;
                 clearTimeout(guardTimer);
-                setConnectionStatus('online', 'Локальный режим');
-                showToast('Сервер Render не ответил — запущен локальный режим с ботами');
+                setConnectionStatus('Локальный движок');
                 onFallbackLocal();
             }
         };
@@ -1382,10 +1372,10 @@
         const rounds = Number(document.getElementById('inputRounds').value);
         const turnTime = Number(document.getElementById('inputTurnTime').value);
         const voteTime = Number(document.getElementById('inputVoteTime').value);
-        const effectiveCards = totalCardsFound > 0 ? totalCardsFound : 15;
+        const effectiveCards = availableCardNums.length >= 5 ? availableCardNums.length : 12;
         const settings = { rounds, turn_time: turnTime, vote_time: voteTime, total_cards: effectiveCards };
 
-        tryConnectWithFallback(
+        connectWithFallback(
             () => {
                 ws.send(JSON.stringify({
                     action: 'create_room',
@@ -1406,7 +1396,7 @@
             showToast('Код должен состоять из 4 цифр!');
             return;
         }
-        tryConnectWithFallback(
+        connectWithFallback(
             () => {
                 ws.send(JSON.stringify({
                     action: 'join_room',
@@ -1415,7 +1405,7 @@
                     avatar: profile.avatar
                 }));
             },
-            () => showToast('Сервер Render офлайн: код комнаты не найден, создай комнату сам')
+            () => showToast('Сервер Render офлайн: нажми «Создать комнату» для игры с ботами')
         );
     }
 
@@ -1451,7 +1441,7 @@
         }
         closeSocketCleanly();
         currentState = null;
-        setConnectionStatus('idle', 'Готов к игре');
+        setConnectionStatus('Готов к игре');
         showScreen('screen-menu');
     }
 
