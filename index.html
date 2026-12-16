@@ -313,6 +313,11 @@
             transform: translateY(1px) scale(0.99);
         }
 
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         .btn-secondary {
             background: var(--bg-elevated);
             color: var(--text-main);
@@ -640,6 +645,13 @@
             letter-spacing: 0.8px;
         }
 
+        .status-hint {
+            font-size: 13px;
+            color: var(--text-muted);
+            min-height: 18px;
+            text-align: center;
+        }
+
         .toast {
             position: fixed;
             bottom: 24px;
@@ -746,7 +758,7 @@
                 <label>Время ожидания голосования (секунды)</label>
                 <input type="number" id="inputVoteTime" min="10" max="120" value="20">
             </div>
-            <button class="btn" onclick="createRoom()">Сохранить и создать</button>
+            <button class="btn" id="btnCreateRoom" onclick="createRoom()">Сохранить и создать</button>
             <button class="btn btn-secondary" onclick="SoundFX.click(); showScreen('screen-menu')">Отмена</button>
         </div>
     </div>
@@ -759,7 +771,8 @@
                 <label>Введите 4-значный код комнаты</label>
                 <input type="text" id="inputRoomCode" maxlength="4" placeholder="0000" style="font-size: 30px; text-align: center; letter-spacing: 10px; font-weight: 900;">
             </div>
-            <button class="btn" onclick="joinRoom()">Войти в комнату</button>
+            <div id="joinStatusHint" class="status-hint"></div>
+            <button class="btn" id="btnJoinRoom" onclick="joinRoom()">Войти в комнату</button>
             <button class="btn btn-secondary" onclick="SoundFX.click(); showScreen('screen-menu')">Назад</button>
         </div>
     </div>
@@ -830,14 +843,13 @@
 
 <script>
     // =========================================================================
-    // НАСТРОЙКИ SUPABASE (вставь свой Project URL и anon / publishable ключ)
+    // НАСТРОЙКИ SUPABASE (вставь свой anon / publishable ключ)
     // =========================================================================
     const SUPABASE_URL = "https://wrmqhvgxpaqmvuamcklv.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_j2ZPcgbszrw2Zjo8d2AzBg_l7U6DII3";
+    const SUPABASE_ANON_KEY = "ВАШ-ANON-PUBLIC-KEY";
 
     const hasSupabaseConfig =
         SUPABASE_URL.startsWith("https://") &&
-        !SUPABASE_URL.includes("ВАШ-ПРОЕКТ") &&
         SUPABASE_ANON_KEY.length > 20 &&
         !SUPABASE_ANON_KEY.includes("ВАШ-ANON");
 
@@ -894,7 +906,6 @@
     let loadedSituations = [];
     let currentState = null;
 
-    // Менеджер комнаты через Supabase Realtime Broadcast
     const SupabaseRoom = {
         channel: null,
         code: null,
@@ -908,19 +919,24 @@
         sitIndex: 0,
         tickerInterval: null,
         phaseTimeout: null,
+        lobbySyncInterval: null,
+        joinRetryInterval: null,
+        joinTimeout: null,
+        receivedFirstState: false,
 
         async openChannel(code, isHost, onSubscribed) {
             await this.closeChannel();
             if (!sbClient) {
-                showToast('Укажи SUPABASE_URL и SUPABASE_ANON_KEY в коде!');
+                showToast('Укажи SUPABASE_ANON_KEY в коде!');
                 return false;
             }
             this.code = code;
             this.isHost = isHost;
+            this.receivedFirstState = false;
             setConnectionStatus('online', `Supabase • ${code}`);
 
             const ch = sbClient.channel(`memclub_room_${code}`, {
-                config: { broadcast: { ack: false } }
+                config: { broadcast: { ack: false, self: false } }
             });
 
             ch.on('broadcast', { event: 'room_event' }, ({ payload }) => {
@@ -952,6 +968,8 @@
             this.roomData = null;
             this.code = null;
             this.isHost = false;
+            this.receivedFirstState = false;
+            setJoinHint('');
         },
 
         clearTimers() {
@@ -962,6 +980,18 @@
             if (this.phaseTimeout) {
                 clearTimeout(this.phaseTimeout);
                 this.phaseTimeout = null;
+            }
+            if (this.lobbySyncInterval) {
+                clearInterval(this.lobbySyncInterval);
+                this.lobbySyncInterval = null;
+            }
+            if (this.joinRetryInterval) {
+                clearInterval(this.joinRetryInterval);
+                this.joinRetryInterval = null;
+            }
+            if (this.joinTimeout) {
+                clearTimeout(this.joinTimeout);
+                this.joinTimeout = null;
             }
         },
 
@@ -998,6 +1028,8 @@
         },
 
         async createRoom(settings) {
+            const btn = document.getElementById('btnCreateRoom');
+            if (btn) btn.disabled = true;
             const code = String(Math.floor(1000 + Math.random() * 9000));
             const ok = await this.openChannel(code, true, () => {
                 this.usedCards = [];
@@ -1024,27 +1056,63 @@
                 };
                 this.dealTo(playerId);
                 this.broadcastStateForAll();
+
+                // Периодически обновляем состояние лобби, чтобы новички всегда получали актуальный список
+                this.lobbySyncInterval = setInterval(() => {
+                    if (this.isHost && this.roomData && this.roomData.phase === 'lobby') {
+                        this.sendStateBroadcastOnly();
+                    }
+                }, 2500);
             });
+            if (btn) btn.disabled = false;
             if (!ok) return;
         },
 
         async joinRoom(code) {
+            const btn = document.getElementById('btnJoinRoom');
+            if (btn) btn.disabled = true;
+            setJoinHint(`Подключаемся к каналу комнаты ${code}...`);
+
+            const joinPayload = {
+                type: 'player_join',
+                player: {
+                    id: playerId,
+                    nick: profile.nick,
+                    avatar: profile.avatar,
+                    score: 0,
+                    is_bot: false,
+                    is_host: false,
+                    has_played: false,
+                    has_voted: false
+                }
+            };
+
             const ok = await this.openChannel(code, false, () => {
-                this.send({
-                    type: 'player_join',
-                    player: {
-                        id: playerId,
-                        nick: profile.nick,
-                        avatar: profile.avatar,
-                        score: 0,
-                        is_bot: false,
-                        is_host: false,
-                        has_played: false,
-                        has_voted: false
+                setJoinHint(`Запрашиваем состояние комнаты ${code}...`);
+                this.send(joinPayload);
+                this.send({ type: 'request_sync' });
+
+                // Повторяем запрос каждые 1.2 сек, пока не придёт первое состояние от хоста
+                this.joinRetryInterval = setInterval(() => {
+                    if (!this.receivedFirstState && this.code === code) {
+                        this.send(joinPayload);
+                        this.send({ type: 'request_sync' });
+                    } else if (this.joinRetryInterval) {
+                        clearInterval(this.joinRetryInterval);
+                        this.joinRetryInterval = null;
                     }
-                });
-                showToast('Ожидание начала игры от создателя комнаты...');
+                }, 1200);
+
+                // Через 5.5 сек сообщаем, если комната не отвечает
+                this.joinTimeout = setTimeout(() => {
+                    if (!this.receivedFirstState && this.code === code) {
+                        setJoinHint(`Комната ${code} не отвечает: проверь код, ключ Supabase или убедись, что создатель в комнате.`);
+                        showToast(`Комната ${code} не найдена или хост не в сети`);
+                    }
+                }, 5500);
             });
+
+            if (btn) btn.disabled = false;
             if (!ok) return;
         },
 
@@ -1052,6 +1120,17 @@
             if (!msg || msg.room_code !== this.code) return;
 
             if (msg.type === 'state_sync') {
+                this.receivedFirstState = true;
+                if (this.joinRetryInterval) {
+                    clearInterval(this.joinRetryInterval);
+                    this.joinRetryInterval = null;
+                }
+                if (this.joinTimeout) {
+                    clearTimeout(this.joinTimeout);
+                    this.joinTimeout = null;
+                }
+                setJoinHint('');
+
                 const myHand = (msg.hands && msg.hands[playerId]) ? msg.hands[playerId] : [];
                 const myPlayed = msg.played_cards ? msg.played_cards[playerId] : null;
                 const myVote = msg.votes ? msg.votes[playerId] : null;
@@ -1084,20 +1163,22 @@
             // Логика на стороне хоста
             if (!this.isHost || !this.roomData) return;
 
-            if (msg.type === 'player_join') {
+            if (msg.type === 'request_sync') {
+                this.sendStateBroadcastOnly();
+            } else if (msg.type === 'player_join') {
                 if (this.roomData.phase !== 'lobby') return;
                 if (this.roomData.players.length >= 10) return;
                 if (!this.roomData.players.some(p => p.id === msg.player.id)) {
                     this.roomData.players.push(msg.player);
                     this.dealTo(msg.player.id);
-                    this.broadcastStateForAll();
                 }
+                this.sendStateBroadcastOnly();
             } else if (msg.type === 'player_leave') {
                 this.roomData.players = this.roomData.players.filter(p => p.id !== msg.player_id);
                 delete this.handsByPlayer[msg.player_id];
                 delete this.playedCards[msg.player_id];
                 delete this.votes[msg.player_id];
-                this.broadcastStateForAll();
+                this.sendStateBroadcastOnly();
             } else if (msg.type === 'play_card') {
                 if (this.roomData.phase !== 'playing') return;
                 if (this.playedCards[msg.sender_id]) return;
@@ -1306,7 +1387,7 @@
             });
         },
 
-        broadcastStateForAll() {
+        sendStateBroadcastOnly() {
             if (!this.roomData) return;
             const revealed = this.buildRevealed();
             this.send({
@@ -1317,15 +1398,21 @@
                 votes: this.votes,
                 revealed_cards: revealed
             });
-            this.handleIncoming({
+        },
+
+        broadcastStateForAll() {
+            if (!this.roomData) return;
+            const revealed = this.buildRevealed();
+            const packet = {
                 type: 'state_sync',
-                room_code: this.code,
                 room: this.roomData,
                 hands: this.handsByPlayer,
                 played_cards: this.playedCards,
                 votes: this.votes,
                 revealed_cards: revealed
-            });
+            };
+            this.send(packet);
+            this.handleIncoming({ ...packet, room_code: this.code });
         }
     };
 
@@ -1334,7 +1421,7 @@
         await loadSituationsTxt();
         await detectCardsInFolder();
         if (!hasSupabaseConfig) {
-            setConnectionStatus('idle', 'Впиши ключи Supabase');
+            setConnectionStatus('idle', 'Впиши ключ Supabase');
         }
     });
 
@@ -1343,6 +1430,11 @@
         const txt = document.getElementById('statusText');
         dot.classList.toggle('online', mode === 'online');
         txt.innerText = label;
+    }
+
+    function setJoinHint(text) {
+        const el = document.getElementById('joinStatusHint');
+        if (el) el.innerText = text || '';
     }
 
     function showToast(msg) {
@@ -1517,7 +1609,7 @@
         }
         await SupabaseRoom.closeChannel();
         currentState = null;
-        setConnectionStatus(hasSupabaseConfig ? 'online' : 'idle', hasSupabaseConfig ? 'Supabase Realtime' : 'Впиши ключи Supabase');
+        setConnectionStatus(hasSupabaseConfig ? 'online' : 'idle', hasSupabaseConfig ? 'Supabase Realtime' : 'Впиши ключ Supabase');
         showScreen('screen-menu');
     }
 
