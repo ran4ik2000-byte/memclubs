@@ -1,13 +1,13 @@
-app_title = MemClub — Битва Мемов
+app_title = MemClub
 logo_text = MEMCLUB
-logo_pill = SUPABASE LIVE
+logo_pill = член
 status_ready = Supabase Realtime
-status_no_key = Впиши ключ Supabase
-cards_info_prefix = Карт в папке cart/:
+status_no_key = 
+cards_info_prefix = 
 
-hero_title_prefix = Кидай мем и бери
-hero_title_accent = золото
-hero_sub = Собирай друзей по 4-значному коду комнаты через Supabase или добавляй ботов, кидай карточки по очереди и забирай баллы.
+hero_title_prefix = MEM
+hero_title_accent = CLUB
+hero_sub = Хули пялешь ? играйте!
 
 btn_create_room = Создать комнату
 btn_join_room = Подключиться
@@ -26,10 +26,10 @@ btn_skip_vote = Пропустить голосование
 btn_vote = Голосовать
 btn_restart_lobby = Вернуться в лобби
 
-settings_title = Настройки профиля
-label_avatar = Аватарка (из галереи)
-label_nick = Никнейм
-placeholder_nick = Введи свой ник
+settings_title = Настройки профиля жи есть
+label_avatar = Аватарка
+label_nick = Как звать?
+placeholder_nick = Тут напиши как тебя звать
 label_theme = Тема оформления
 theme_dark = Темная
 theme_light = Светлая
