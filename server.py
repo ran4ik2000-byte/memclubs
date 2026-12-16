@@ -12,7 +12,7 @@ app = FastAPI(title="MemClub Server")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -162,7 +162,6 @@ async def run_game_loop(room_code: str):
             for p in room["players"]:
                 deal_cards_to_player(room, p)
 
-            # Фаза 1: Выбор карточек
             room["phase"] = "playing"
             room["timer"] = room["settings"]["turn_time"]
             await broadcast_room_state(room_code)
@@ -188,7 +187,6 @@ async def run_game_loop(room_code: str):
                     p["hand"].remove(chosen)
                     room["played_cards"][p["id"]] = chosen
 
-            # Фаза 2: Голосование
             room["phase"] = "voting"
             room["timer"] = room["settings"]["vote_time"]
             await broadcast_room_state(room_code)
@@ -214,7 +212,6 @@ async def run_game_loop(room_code: str):
                     if target_player:
                         target_player["score"] += 1
 
-            # Фаза 3: Результаты раунда
             room["phase"] = "round_result"
             room["timer"] = 5
             await broadcast_room_state(room_code)
@@ -237,8 +234,7 @@ async def favicon():
     return Response(status_code=204)
 
 
-@app.websocket("/ws/{player_id}")
-async def websocket_endpoint(websocket: WebSocket, player_id: str):
+async def handle_ws_session(websocket: WebSocket, player_id: str):
     await manager.connect(player_id, websocket)
     current_room: Optional[str] = None
 
@@ -420,3 +416,13 @@ async def websocket_endpoint(websocket: WebSocket, player_id: str):
                 if room["host_id"] == player_id:
                     room["host_id"] = human_players[0]["id"]
                 await broadcast_room_state(current_room)
+
+
+@app.websocket("/ws/{player_id}")
+async def websocket_endpoint_with_id(websocket: WebSocket, player_id: str):
+    await handle_ws_session(websocket, player_id)
+
+
+@app.websocket("/ws")
+async def websocket_endpoint_default(websocket: WebSocket):
+    await handle_ws_session(websocket, "guest_" + "".join(random.choices(string.digits, k=6)))
