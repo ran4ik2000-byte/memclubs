@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="data:,">
-    <title>MemClub — Битва Мемов (Supabase)</title>
+    <title data-txt="app_title">MemClub — Битва Мемов</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         :root {
@@ -717,91 +717,91 @@
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <span class="server-status">
                         <span id="statusDot" class="status-dot"></span>
-                        <span id="statusText">Supabase Realtime</span>
+                        <span id="statusText" data-txt="status_ready">Supabase Realtime</span>
                     </span>
-                    <span id="cardsDetectedInfo" style="font-size: 12px; color: var(--text-muted);">• Загрузка карт...</span>
+                    <span id="cardsDetectedInfo" style="font-size: 12px; color: var(--text-muted);">• 0/97</span>
                 </div>
             </div>
         </div>
         <div class="logo-wrap">
-            <span class="logo-pill">SUPABASE LIVE</span>
-            <div class="logo">MEMCLUB</div>
+            <span class="logo-pill" data-txt="logo_pill">SUPABASE LIVE</span>
+            <div class="logo" data-txt="logo_text">MEMCLUB</div>
         </div>
     </div>
 
     <!-- ГЛАВНОЕ МЕНЮ -->
     <div id="screen-menu" class="screen active">
         <div class="hero-banner">
-            <h1 class="hero-title">Кидай мем и бери <span>золото</span></h1>
-            <p class="hero-sub">Собирай друзей по 4-значному коду комнаты через Supabase или добавляй ботов, кидай карточки по очереди и забирай баллы.</p>
+            <h1 class="hero-title"><span data-txt="hero_title_prefix">Кидай мем и бери</span> <span data-txt="hero_title_accent">золото</span></h1>
+            <p class="hero-sub" data-txt="hero_sub">Собирай друзей по 4-значному коду комнаты через Supabase или добавляй ботов, кидай карточки по очереди и забирай баллы.</p>
         </div>
         <div class="menu-buttons">
-            <button class="btn" onclick="SoundFX.click(); showScreen('screen-create')">Создать комнату</button>
-            <button class="btn" onclick="SoundFX.click(); showScreen('screen-join')">Подключиться</button>
-            <button class="btn btn-secondary" onclick="SoundFX.click(); showScreen('screen-settings')">Настройки</button>
+            <button class="btn" data-txt="btn_create_room" onclick="SoundFX.click(); showScreen('screen-create')">Создать комнату</button>
+            <button class="btn" data-txt="btn_join_room" onclick="SoundFX.click(); showScreen('screen-join')">Подключиться</button>
+            <button class="btn btn-secondary" data-txt="btn_settings" onclick="SoundFX.click(); showScreen('screen-settings')">Настройки</button>
         </div>
     </div>
 
     <!-- НАСТРОЙКИ -->
     <div id="screen-settings" class="screen">
         <div class="panel">
-            <h2>Настройки профиля</h2>
+            <h2 data-txt="settings_title">Настройки профиля</h2>
             <div class="form-group">
-                <label>Аватарка (из галереи)</label>
+                <label data-txt="label_avatar">Аватарка (из галереи)</label>
                 <input type="file" id="inputAvatar" accept="image/*" onchange="previewAvatar(event)">
             </div>
             <div class="form-group">
-                <label>Никнейм</label>
-                <input type="text" id="inputNick" maxlength="18" placeholder="Введи свой ник">
+                <label data-txt="label_nick">Никнейм</label>
+                <input type="text" id="inputNick" maxlength="18" data-placeholder="placeholder_nick" placeholder="Введи свой ник">
             </div>
             <div class="form-group">
-                <label>Тема оформления</label>
+                <label data-txt="label_theme">Тема оформления</label>
                 <div class="theme-grid" id="themeSelector">
-                    <div class="theme-option" data-val="dark" onclick="selectTheme('dark')">Темная</div>
-                    <div class="theme-option" data-val="light" onclick="selectTheme('light')">Светлая</div>
-                    <div class="theme-option" data-val="red" onclick="selectTheme('red')">Красная</div>
-                    <div class="theme-option" data-val="green" onclick="selectTheme('green')">Зелёная</div>
-                    <div class="theme-option" data-val="yellow" onclick="selectTheme('yellow')">Желтая</div>
-                    <div class="theme-option" data-val="purple" onclick="selectTheme('purple')">Фиолетовая</div>
+                    <div class="theme-option" data-val="dark" data-txt="theme_dark" onclick="selectTheme('dark')">Темная</div>
+                    <div class="theme-option" data-val="light" data-txt="theme_light" onclick="selectTheme('light')">Светлая</div>
+                    <div class="theme-option" data-val="red" data-txt="theme_red" onclick="selectTheme('red')">Красная</div>
+                    <div class="theme-option" data-val="green" data-txt="theme_green" onclick="selectTheme('green')">Зелёная</div>
+                    <div class="theme-option" data-val="yellow" data-txt="theme_yellow" onclick="selectTheme('yellow')">Желтая</div>
+                    <div class="theme-option" data-val="purple" data-txt="theme_purple" onclick="selectTheme('purple')">Фиолетовая</div>
                 </div>
             </div>
-            <button class="btn" onclick="saveSettings()">Сохранить</button>
-            <button class="btn btn-secondary" onclick="SoundFX.click(); showScreen('screen-menu')">Назад</button>
+            <button class="btn" data-txt="btn_save" onclick="saveSettings()">Сохранить</button>
+            <button class="btn btn-secondary" data-txt="btn_back" onclick="SoundFX.click(); showScreen('screen-menu')">Назад</button>
         </div>
     </div>
 
     <!-- СОЗДАНИЕ КОМНАТЫ -->
     <div id="screen-create" class="screen">
         <div class="panel">
-            <h2>Настройки комнаты</h2>
+            <h2 data-txt="create_title">Настройки комнаты</h2>
             <div class="form-group">
-                <label>Количество раундов (от 3 до 15): <b id="lblRounds" style="color:var(--accent);">5</b></label>
+                <label><span data-txt="label_rounds">Количество раундов (от 3 до 15):</span> <b id="lblRounds" style="color:var(--accent);">5</b></label>
                 <input type="range" id="inputRounds" min="3" max="15" value="5" oninput="document.getElementById('lblRounds').innerText = this.value">
             </div>
             <div class="form-group">
-                <label>Время хода игрока (секунды)</label>
+                <label data-txt="label_turn_time">Время хода игрока (секунды)</label>
                 <input type="number" id="inputTurnTime" min="10" max="120" value="30">
             </div>
             <div class="form-group">
-                <label>Время ожидания голосования (секунды)</label>
+                <label data-txt="label_vote_time">Время ожидания голосования (секунды)</label>
                 <input type="number" id="inputVoteTime" min="10" max="120" value="20">
             </div>
-            <button class="btn" id="btnCreateRoom" onclick="createRoom()">Сохранить и создать</button>
-            <button class="btn btn-secondary" onclick="SoundFX.click(); showScreen('screen-menu')">Отмена</button>
+            <button class="btn" id="btnCreateRoom" data-txt="btn_create_submit" onclick="createRoom()">Сохранить и создать</button>
+            <button class="btn btn-secondary" data-txt="btn_cancel" onclick="SoundFX.click(); showScreen('screen-menu')">Отмена</button>
         </div>
     </div>
 
     <!-- ПОДКЛЮЧЕНИЕ -->
     <div id="screen-join" class="screen">
         <div class="panel">
-            <h2>Подключиться к игре</h2>
+            <h2 data-txt="join_title">Подключиться к игре</h2>
             <div class="form-group">
-                <label>Введите 4-значный код комнаты</label>
+                <label data-txt="label_room_code">Введите 4-значный код комнаты</label>
                 <input type="text" id="inputRoomCode" maxlength="4" placeholder="0000" style="font-size: 30px; text-align: center; letter-spacing: 10px; font-weight: 900;">
             </div>
             <div id="joinStatusHint" class="status-hint"></div>
-            <button class="btn" id="btnJoinRoom" onclick="joinRoom()">Войти в комнату</button>
-            <button class="btn btn-secondary" onclick="SoundFX.click(); showScreen('screen-menu')">Назад</button>
+            <button class="btn" id="btnJoinRoom" data-txt="btn_join_submit" onclick="joinRoom()">Войти в комнату</button>
+            <button class="btn btn-secondary" data-txt="btn_back" onclick="SoundFX.click(); showScreen('screen-menu')">Назад</button>
         </div>
     </div>
 
@@ -809,20 +809,20 @@
     <div id="screen-lobby" class="screen">
         <div class="panel" style="max-width: 620px;">
             <div class="room-code-box">
-                <div style="font-size: 12px; color: var(--text-muted); font-weight: 700; letter-spacing: 1px;">КОД ДЛЯ ПОДКЛЮЧЕНИЯ</div>
+                <div style="font-size: 12px; color: var(--text-muted); font-weight: 700; letter-spacing: 1px;" data-txt="lobby_code_label">КОД ДЛЯ ПОДКЛЮЧЕНИЯ</div>
                 <div class="room-code" id="lobbyCode">----</div>
-                <button class="btn btn-secondary" style="padding: 7px 16px; font-size: 12px;" onclick="copyRoomCode()">Скопировать код</button>
+                <button class="btn btn-secondary" style="padding: 7px 16px; font-size: 12px;" data-txt="btn_copy_code" onclick="copyRoomCode()">Скопировать код</button>
             </div>
 
             <div style="display: flex; justify-content: space-between; align-items: center;">
-                <h3>Игроки в комнате (<span id="lobbyPlayerCount">0</span>/10)</h3>
-                <button id="btnAddBot" class="btn btn-secondary" style="padding: 9px 16px; font-size: 13px;" onclick="addBot()">+ Добавить бота</button>
+                <h3 id="lobbyPlayerCountTitle">Игроки в комнате (0/10)</h3>
+                <button id="btnAddBot" class="btn btn-secondary" style="padding: 9px 16px; font-size: 13px;" data-txt="btn_add_bot" onclick="addBot()">+ Добавить бота</button>
             </div>
 
             <div class="players-list" id="lobbyPlayersList"></div>
 
-            <button id="btnStartGame" class="btn" onclick="startGame()">Старт игры</button>
-            <button class="btn btn-secondary" onclick="leaveRoom()">Выйти</button>
+            <button id="btnStartGame" class="btn" data-txt="btn_start_game" onclick="startGame()">Старт игры</button>
+            <button class="btn btn-secondary" data-txt="btn_leave" onclick="leaveRoom()">Выйти</button>
         </div>
     </div>
 
@@ -830,35 +830,34 @@
     <div id="screen-game" class="screen">
         <div class="game-header">
             <div>
-                <span style="color: var(--text-muted);">Раунд:</span> <b id="gameRound">1/5</b>
-                <span style="margin-left: 14px; color: var(--text-muted);">Сейчас ходит:</span> <b id="gameActiveTurnPlayer" style="color: var(--accent);">...</b>
+                <span style="color: var(--text-muted);" data-txt="game_round_label">Раунд:</span> <b id="gameRound">1/5</b>
+                <span style="margin-left: 14px; color: var(--text-muted);" data-txt="game_turn_label">Сейчас ходит:</span> <b id="gameActiveTurnPlayer" style="color: var(--accent);">...</b>
             </div>
             <div id="gamePhaseText" style="font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px;">Выбор карты</div>
             <div class="timer-badge" id="gameTimer">30</div>
         </div>
 
-        <div class="situation-box" id="gameSituation">Загрузка ситуации...</div>
+        <div class="situation-box" id="gameSituation" data-txt="game_situation_loading">Загрузка ситуации...</div>
 
-        <!-- Видимые всем карты, которые уже скинули по очереди во время раунда -->
         <div id="liveTableBanner" class="live-table-banner">
-            <div style="font-size: 13px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.6px;">
-                Скинутые карточки на столе (<span id="livePlayedCount">0</span>)
+            <div id="liveTableTitle" style="font-size: 13px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.6px;">
+                Скинутые карточки на столе (0)
             </div>
             <div class="table-grid" id="liveTableCardsGrid"></div>
         </div>
 
         <div id="tableArea" style="width: 100%; display: none; flex-direction: column; align-items: center; gap: 18px;">
             <div class="table-grid" id="tableCardsGrid"></div>
-            <button id="btnSkipVote" class="btn btn-secondary" onclick="voteCard('skip')">Пропустить голосование</button>
+            <button id="btnSkipVote" class="btn btn-secondary" data-txt="btn_skip_vote" onclick="voteCard('skip')">Пропустить голосование</button>
         </div>
 
         <div id="handArea" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
-            <div style="margin-bottom: 10px; color: var(--text-muted); font-size: 14px; font-weight: 700;" id="handHint">Очередь хода...</div>
+            <div style="margin-bottom: 10px; color: var(--text-muted); font-size: 14px; font-weight: 700;" id="handHint"></div>
             <div class="hand-grid" id="playerHandGrid"></div>
         </div>
 
         <div class="leaderboard">
-            <h3>🏆 Топ игроков и очередь хода</h3>
+            <h3 data-txt="leaderboard_title">🏆 Топ игроков и очередь хода</h3>
             <div class="players-list" id="gameLeaderboard"></div>
         </div>
     </div>
@@ -866,11 +865,11 @@
     <!-- ИТОГИ -->
     <div id="screen-gameover" class="screen">
         <div class="panel" style="max-width: 620px; text-align: center;">
-            <h1 style="font-size: 34px; color: var(--accent); text-shadow: 0 0 24px var(--accent-glow);">🎉 Игра окончена!</h1>
-            <p style="color: var(--text-muted);">Финальный рейтинг игроков:</p>
+            <h1 style="font-size: 34px; color: var(--accent); text-shadow: 0 0 24px var(--accent-glow);" data-txt="gameover_title">🎉 Игра окончена!</h1>
+            <p style="color: var(--text-muted);" data-txt="gameover_sub">Финальный рейтинг игроков:</p>
             <div class="players-list" id="finalLeaderboard"></div>
-            <button id="btnRestartLobby" class="btn" onclick="restartLobby()">Вернуться в лобби</button>
-            <button class="btn btn-secondary" onclick="leaveRoom()">В главное меню</button>
+            <button id="btnRestartLobby" class="btn" data-txt="btn_restart_lobby" onclick="restartLobby()">Вернуться в лобби</button>
+            <button class="btn btn-secondary" data-txt="btn_leave" onclick="leaveRoom()">В главное меню</button>
         </div>
     </div>
 </div>
@@ -883,6 +882,7 @@
     // =========================================================================
     const SUPABASE_URL = "https://wrmqhvgxpaqmvuamcklv.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_j2ZPcgbszrw2Zjo8d2AzBg_l7U6DII3";
+    const TOTAL_CART_SLOTS = 97;
 
     const hasSupabaseConfig =
         SUPABASE_URL.startsWith("https://") &&
@@ -894,6 +894,128 @@
         : null;
 
     const SESSION_STORAGE_KEY = "memclub_active_session_v1";
+
+    // Словарь всех текстов приложения (загружается из texts.txt)
+    let TXT = {
+        app_title: "MemClub — Битва Мемов",
+        logo_text: "MEMCLUB",
+        logo_pill: "SUPABASE LIVE",
+        status_ready: "Supabase Realtime",
+        status_no_key: "Впиши ключ Supabase",
+        cards_info_prefix: "Карт в папке cart/:",
+        hero_title_prefix: "Кидай мем и бери",
+        hero_title_accent: "золото",
+        hero_sub: "Собирай друзей по 4-значному коду комнаты через Supabase или добавляй ботов, кидай карточки по очереди и забирай баллы.",
+        btn_create_room: "Создать комнату",
+        btn_join_room: "Подключиться",
+        btn_settings: "Настройки",
+        btn_back: "Назад",
+        btn_cancel: "Отмена",
+        btn_save: "Сохранить",
+        btn_create_submit: "Сохранить и создать",
+        btn_join_submit: "Войти в комнату",
+        btn_copy_code: "Скопировать код",
+        btn_add_bot: "+ Добавить бота",
+        btn_start_game: "Старт игры",
+        btn_leave: "Выйти",
+        btn_skip_vote: "Пропустить голосование",
+        btn_vote: "Голосовать",
+        btn_restart_lobby: "Вернуться в лобби",
+        settings_title: "Настройки профиля",
+        label_avatar: "Аватарка (из галереи)",
+        label_nick: "Никнейм",
+        placeholder_nick: "Введи свой ник",
+        label_theme: "Тема оформления",
+        theme_dark: "Темная",
+        theme_light: "Светлая",
+        theme_red: "Красная",
+        theme_green: "Зелёная",
+        theme_yellow: "Желтая",
+        theme_purple: "Фиолетовая",
+        create_title: "Настройки комнаты",
+        label_rounds: "Количество раундов (от 3 до 15):",
+        label_turn_time: "Время хода игрока (секунды)",
+        label_vote_time: "Время ожидания голосования (секунды)",
+        join_title: "Подключиться к игре",
+        label_room_code: "Введите 4-значный код комнаты",
+        hint_connecting: "Подключаемся к комнате {code}...",
+        hint_requesting: "Запрашиваем список игроков комнаты {code}...",
+        hint_not_found: "Комната {code} не найдена или создатель вышел.",
+        lobby_code_label: "КОД ДЛЯ ПОДКЛЮЧЕНИЯ",
+        lobby_players_title: "Игроки в комнате ({count}/10)",
+        game_round_label: "Раунд:",
+        game_turn_label: "Сейчас ходит:",
+        game_turn_finishing: "Завершение хода...",
+        game_situation_loading: "Загрузка ситуации...",
+        phase_playing: "Поочерёдный ход",
+        phase_voting: "Голосование за лучший мем!",
+        phase_round_result: "Результаты раунда",
+        live_table_title: "Скинутые карточки на столе ({count})",
+        live_card_caption: "{nick} скинул карту",
+        hand_played_hint: "Ты скинул карту! Сейчас ходит: {player}",
+        hand_your_turn: "ТВОЙ ХОД! Выбери карточку под ситуацию:",
+        hand_wait_turn: "Жди очереди — сейчас ходит {player}",
+        vote_my_card: "Твоя карта",
+        vote_chosen: "✔ Твой выбор",
+        vote_points: "+{count} балл(ов)",
+        leaderboard_title: "🏆 Топ игроков и очередь хода",
+        turn_badge: "ХОДИТ",
+        score_suffix: "б.",
+        gameover_title: "🎉 Игра окончена!",
+        gameover_sub: "Финальный рейтинг игроков:",
+        toast_no_key: "Укажи SUPABASE_ANON_KEY в коде!",
+        toast_copied: "Код {code} скопирован!",
+        toast_saved: "Настройки сохранены!",
+        toast_bad_code: "Код должен состоять из 4 цифр!",
+        toast_room_not_found: "Комната {code} не найдена",
+        toast_kicked: "Создатель комнаты кикнул вас!",
+        toast_player_joined: "К комнате подключился {nick}",
+        toast_min_players: "Нужно минимум 2 игрока (добавь бота или друга)!",
+        toast_not_your_turn: "Сейчас ход другого игрока!",
+        fallback_card_title: "МЕМ #{num}",
+        fallback_card_sub: "cart/{num}.png",
+        default_situation: "Когда забыл выключить утюг, но уже вышел из города"
+    };
+
+    function t(key, vars = {}) {
+        let str = TXT[key] !== undefined ? TXT[key] : key;
+        Object.entries(vars).forEach(([k, v]) => {
+            str = str.replaceAll(`{${k}}`, String(v));
+        });
+        return str;
+    }
+
+    function applyTextsToDOM() {
+        document.title = t("app_title");
+        document.querySelectorAll("[data-txt]").forEach(el => {
+            const k = el.getAttribute("data-txt");
+            el.innerText = t(k);
+        });
+        document.querySelectorAll("[data-placeholder]").forEach(el => {
+            const k = el.getAttribute("data-placeholder");
+            el.placeholder = t(k);
+        });
+        updateCardsCounterLabel();
+    }
+
+    async function loadTextsTxt() {
+        try {
+            const resp = await fetch("texts.txt?v=" + Date.now(), { cache: "no-store" });
+            if (resp.ok) {
+                const raw = await resp.text();
+                raw.split("\n").forEach(line => {
+                    const clean = line.trim();
+                    if (!clean || clean.startsWith("#")) return;
+                    const eqIdx = clean.indexOf("=");
+                    if (eqIdx === -1) return;
+                    const key = clean.slice(0, eqIdx).trim();
+                    const val = clean.slice(eqIdx + 1).trim();
+                    if (key) TXT[key] = val;
+                });
+            }
+        } catch (e) {}
+        applyTextsToDOM();
+    }
 
     function saveSessionMeta(meta) {
         try {
@@ -969,6 +1091,7 @@
         isHost: false,
         roomData: null,
         handsByPlayer: {},
+        // Карты, уже использованные в предыдущих раундах и в текущем раунде
         usedCards: [],
         playedCards: {},
         votes: {},
@@ -987,7 +1110,7 @@
         async openChannel(code, isHost, onSubscribed) {
             await this.closeChannel(false);
             if (!sbClient) {
-                showToast('Укажи SUPABASE_ANON_KEY в коде!');
+                showToast(t("toast_no_key"));
                 return false;
             }
             this.code = code;
@@ -1034,20 +1157,16 @@
         },
 
         clearTimers() {
-            [
-                this.tickerInterval,
-                this.lobbySyncInterval,
-                this.joinRetryInterval
-            ].forEach(id => { if (id) clearInterval(id); });
+            [this.tickerInterval, this.lobbySyncInterval, this.joinRetryInterval].forEach(id => {
+                if (id) clearInterval(id);
+            });
             this.tickerInterval = null;
             this.lobbySyncInterval = null;
             this.joinRetryInterval = null;
 
-            [
-                this.phaseTimeout,
-                this.botTurnTimeout,
-                this.joinTimeout
-            ].forEach(id => { if (id) clearTimeout(id); });
+            [this.phaseTimeout, this.botTurnTimeout, this.joinTimeout].forEach(id => {
+                if (id) clearTimeout(id);
+            });
             this.phaseTimeout = null;
             this.botTurnTimeout = null;
             this.joinTimeout = null;
@@ -1062,26 +1181,47 @@
             });
         },
 
-        dealTo(pid) {
-            const maxC = Math.max(5, Number(this.roomData.settings.total_cards) || 15);
-            if (!this.handsByPlayer[pid]) this.handsByPlayer[pid] = [];
-            const hand = this.handsByPlayer[pid];
-            while (hand.length < 5) {
-                let pool = [];
-                for (let i = 1; i <= maxC; i++) {
-                    if (!this.usedCards.includes(i)) pool.push(i);
-                }
-                if (!pool.length) {
-                    const inHands = Object.values(this.handsByPlayer).flat();
-                    this.usedCards = [...inHands];
-                    for (let i = 1; i <= maxC; i++) {
-                        if (!this.usedCards.includes(i)) pool.push(i);
+        getCardPool() {
+            if (availableCardNums.length > 0) return [...availableCardNums];
+            const nums = [];
+            for (let i = 1; i <= TOTAL_CART_SLOTS; i++) nums.push(i);
+            return nums;
+        },
+
+        // Выдаёт свежие карточки так, чтобы они не повторялись из раунда в раунд
+        dealFreshRoundCards() {
+            const deck = this.getCardPool();
+            const protectedCards = new Set([
+                ...Object.values(this.playedCards),
+                ...Object.values(this.handsByPlayer).flat()
+            ]);
+
+            this.roomData.players.forEach(p => {
+                this.handsByPlayer[p.id] = [];
+            });
+
+            for (let slot = 0; slot < 5; slot++) {
+                this.roomData.players.forEach(p => {
+                    let candidates = deck.filter(num => !this.usedCards.includes(num) && !protectedCards.has(num));
+
+                    if (!candidates.length) {
+                        // Если все карточки из колоды уже были задействованы — перезапускаем колоду,
+                        // сохраняя запрет на карты, прямо сейчас лежащие в руках или на столе
+                        this.usedCards = [...protectedCards];
+                        candidates = deck.filter(num => !this.usedCards.includes(num) && !protectedCards.has(num));
                     }
-                    if (!pool.length) pool = [1, 2, 3, 4, 5];
-                }
-                const card = pool[Math.floor(Math.random() * pool.length)];
-                this.usedCards.push(card);
-                hand.push(card);
+
+                    if (!candidates.length) {
+                        candidates = deck.filter(num => !this.handsByPlayer[p.id].includes(num));
+                    }
+                    if (!candidates.length) {
+                        candidates = deck;
+                    }
+
+                    const picked = candidates[Math.floor(Math.random() * candidates.length)];
+                    this.usedCards.push(picked);
+                    this.handsByPlayer[p.id].push(picked);
+                });
             }
         },
 
@@ -1105,7 +1245,7 @@
                         rounds: Number(settings.rounds) || 5,
                         turn_time: Number(settings.turn_time) || 30,
                         vote_time: Number(settings.vote_time) || 20,
-                        total_cards: Number(settings.total_cards) || 15
+                        total_cards: Number(settings.total_cards) || TOTAL_CART_SLOTS
                     },
                     phase: 'lobby',
                     current_round: 0,
@@ -1118,7 +1258,7 @@
                         { id: playerId, nick: profile.nick, avatar: profile.avatar, score: 0, is_bot: false, is_host: true, has_played: false, has_voted: false }
                     ]
                 };
-                this.dealTo(playerId);
+                this.dealFreshRoundCards();
                 this.broadcastStateForAll();
 
                 this.lobbySyncInterval = setInterval(() => {
@@ -1134,7 +1274,7 @@
         async joinRoom(code, isReconnect = false) {
             const btn = document.getElementById('btnJoinRoom');
             if (btn) btn.disabled = true;
-            if (!isReconnect) setJoinHint(`Подключаемся к комнате ${code}...`);
+            if (!isReconnect) setJoinHint(t("hint_connecting", { code }));
 
             const joinPayload = {
                 type: isReconnect ? 'player_reconnect' : 'player_join',
@@ -1152,7 +1292,7 @@
 
             const ok = await this.openChannel(code, false, () => {
                 saveSessionMeta({ code, isHost: false });
-                if (!isReconnect) setJoinHint(`Запрашиваем список игроков комнаты ${code}...`);
+                if (!isReconnect) setJoinHint(t("hint_requesting", { code }));
                 this.send(joinPayload);
                 this.send({ type: 'request_sync' });
 
@@ -1171,10 +1311,10 @@
                         if (isReconnect) {
                             saveSessionMeta(null);
                             showScreen('screen-menu');
-                            setConnectionStatus('online', 'Supabase Realtime');
+                            setConnectionStatus('online', t("status_ready"));
                         } else {
-                            setJoinHint(`Комната ${code} не найдена или создатель вышел.`);
-                            showToast(`Комната ${code} не найдена`);
+                            setJoinHint(t("hint_not_found", { code }));
+                            showToast(t("toast_room_not_found", { code }));
                         }
                     }
                 }, 5000);
@@ -1189,12 +1329,11 @@
             if (!meta || !meta.code || !sbClient) return;
 
             if (meta.isHost) {
-                // Если обновлялся сам хост — переподключаемся к каналу и ждём/пробуем занять комнату
                 await this.openChannel(meta.code, true, () => {
                     this.roomData = {
                         code: meta.code,
                         host_id: playerId,
-                        settings: { rounds: 5, turn_time: 30, vote_time: 20, total_cards: 15 },
+                        settings: { rounds: 5, turn_time: 30, vote_time: 20, total_cards: TOTAL_CART_SLOTS },
                         phase: 'lobby',
                         current_round: 0,
                         current_situation: '',
@@ -1206,7 +1345,7 @@
                             { id: playerId, nick: profile.nick, avatar: profile.avatar, score: 0, is_bot: false, is_host: true, has_played: false, has_voted: false }
                         ]
                     };
-                    this.dealTo(playerId);
+                    this.dealFreshRoundCards();
                     this.broadcastStateForAll();
                     this.lobbySyncInterval = setInterval(() => {
                         if (this.isHost && this.roomData && this.roomData.phase === 'lobby') {
@@ -1271,13 +1410,12 @@
             }
 
             if (msg.type === 'kicked' && msg.target_id === playerId) {
-                showToast('Создатель комнаты кикнул вас!');
+                showToast(t("toast_kicked"));
                 this.closeChannel(true);
                 showScreen('screen-menu');
                 return;
             }
 
-            // Логика на стороне хоста
             if (!this.isHost || !this.roomData) return;
 
             if (msg.type === 'request_sync') {
@@ -1287,10 +1425,9 @@
                 if (this.roomData.players.length >= 10) return;
                 if (!this.roomData.players.some(p => p.id === msg.player.id)) {
                     this.roomData.players.push(msg.player);
-                    this.dealTo(msg.player.id);
-                    showToast(`К комнате подключился ${msg.player.nick}`);
+                    this.dealFreshRoundCards();
+                    showToast(t("toast_player_joined", { nick: msg.player.nick }));
                 }
-                // Сразу рассылаем обновлённый список всем и досылаем повторно через 400мс для надёжности
                 this.broadcastStateForAll();
                 setTimeout(() => {
                     if (this.isHost && this.roomData) this.sendStateBroadcastOnly();
@@ -1303,7 +1440,9 @@
                 } else if (this.roomData.phase === 'lobby' && this.roomData.players.length < 10) {
                     this.roomData.players.push(msg.player);
                 }
-                this.dealTo(msg.player.id);
+                if (!this.handsByPlayer[msg.player.id]) {
+                    this.handsByPlayer[msg.player.id] = [1, 2, 3, 4, 5];
+                }
                 this.broadcastStateForAll();
             } else if (msg.type === 'player_leave') {
                 this.roomData.players = this.roomData.players.filter(p => p.id !== msg.player_id);
@@ -1322,7 +1461,6 @@
             } else if (msg.type === 'play_card') {
                 if (this.roomData.phase !== 'playing') return;
                 const activePid = this.turnOrder[this.currentTurnIdx];
-                // Строгая проверка очереди: ходить может только текущий игрок по очереди
                 if (msg.sender_id !== activePid) return;
                 if (this.playedCards[msg.sender_id]) return;
 
@@ -1340,8 +1478,6 @@
 
                 this.currentTurnIdx += 1;
                 this.syncActiveTurnPointer();
-
-                // Сразу показываем скинутую карту всем игрокам
                 this.broadcastStateForAll();
 
                 if (this.currentTurnIdx >= this.turnOrder.length) {
@@ -1413,7 +1549,7 @@
                 has_played: false,
                 has_voted: false
             });
-            this.dealTo(botId);
+            this.dealFreshRoundCards();
             this.broadcastStateForAll();
         },
 
@@ -1428,10 +1564,11 @@
         startGame() {
             if (!this.isHost || !this.roomData) return;
             if (this.roomData.players.length < 2) {
-                showToast('Нужно минимум 2 игрока (добавь бота или друга)!');
+                showToast(t("toast_min_players"));
                 return;
             }
-            this.shuffledSits = [...(loadedSituations.length ? loadedSituations : ["Когда забыл выключить утюг"])].sort(() => Math.random() - 0.5);
+            this.usedCards = [];
+            this.shuffledSits = [...(loadedSituations.length ? loadedSituations : [t("default_situation")])].sort(() => Math.random() - 0.5);
             this.sitIndex = 0;
             const first = this.roomData.players[Math.floor(Math.random() * this.roomData.players.length)];
             this.roomData.first_player_id = first.id;
@@ -1459,7 +1596,6 @@
             }
             this.roomData.current_situation = this.shuffledSits[this.sitIndex++];
 
-            // Строим очередь ходов начиная с первого игрока раунда
             const ids = this.roomData.players.map(p => p.id);
             const startIdx = Math.max(0, ids.indexOf(this.roomData.first_player_id));
             this.turnOrder = [...ids.slice(startIdx), ...ids.slice(0, startIdx)];
@@ -1469,8 +1605,10 @@
             this.roomData.players.forEach(p => {
                 p.has_played = false;
                 p.has_voted = false;
-                this.dealTo(p.id);
             });
+
+            // Новая раздача разных карточек каждый новый раунд
+            this.dealFreshRoundCards();
 
             this.broadcastStateForAll();
             this.scheduleBotTurnIfNeeded();
@@ -1563,8 +1701,8 @@
                 p.score = 0;
                 p.has_played = false;
                 p.has_voted = false;
-                this.dealTo(p.id);
             });
+            this.dealFreshRoundCards();
             this.broadcastStateForAll();
         },
 
@@ -1607,11 +1745,12 @@
     };
 
     window.addEventListener('DOMContentLoaded', async () => {
+        await loadTextsTxt();
         applyProfileUI();
         await loadSituationsTxt();
         await detectCardsInFolder();
         if (!hasSupabaseConfig) {
-            setConnectionStatus('idle', 'Впиши ключ Supabase');
+            setConnectionStatus('idle', t("status_no_key"));
         } else {
             await SupabaseRoom.tryRestoreSession();
         }
@@ -1630,11 +1769,11 @@
     }
 
     function showToast(msg) {
-        const t = document.getElementById('toast');
-        t.innerText = msg;
-        t.style.display = 'block';
+        const tEl = document.getElementById('toast');
+        tEl.innerText = msg;
+        tEl.style.display = 'block';
         clearTimeout(window._toastTimer);
-        window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3000);
+        window._toastTimer = setTimeout(() => { tEl.style.display = 'none'; }, 3000);
     }
 
     function showScreen(id) {
@@ -1647,7 +1786,7 @@
         const code = document.getElementById('lobbyCode').innerText;
         if (code && code !== '----') {
             navigator.clipboard.writeText(code).catch(() => {});
-            showToast(`Код ${code} скопирован!`);
+            showToast(t("toast_copied", { code }));
         }
     }
 
@@ -1713,7 +1852,7 @@
         localStorage.setItem('memclub_theme', profile.theme);
 
         applyProfileUI();
-        showToast('Настройки сохранены!');
+        showToast(t("toast_saved"));
         showScreen('screen-menu');
     }
 
@@ -1726,38 +1865,49 @@
             }
         } catch (e) {}
         if (loadedSituations.length === 0) {
-            loadedSituations = [
-                "Когда сказал «я буду через 5 минут», но ещё даже не оделся",
-                "Моё лицо, когда спросили, на что я потратил все деньги",
-                "Когда случайно нажал «Ответить всем» в рабочем чате"
-            ];
+            loadedSituations = [t("default_situation")];
         }
     }
 
+    function updateCardsCounterLabel() {
+        const el = document.getElementById('cardsDetectedInfo');
+        if (el) {
+            el.innerText = `• ${t("cards_info_prefix")} ${availableCardNums.length}/${TOTAL_CART_SLOTS}`;
+        }
+    }
+
+    // Сканируем все 97 карточек в папке cart/ (1.png .. 97.png)
     async function detectCardsInFolder() {
         const found = [];
-        for (let nextNum = 1; nextNum <= 20; nextNum++) {
-            const exists = await new Promise(resolve => {
-                const img = new Image();
-                img.onload = () => resolve(true);
-                img.onerror = () => resolve(false);
-                img.src = `cart/${nextNum}.png`;
-            });
-            if (exists) {
-                found.push(nextNum);
-            } else {
-                break;
+        const batchSize = 16;
+        for (let start = 1; start <= TOTAL_CART_SLOTS; start += batchSize) {
+            const end = Math.min(TOTAL_CART_SLOTS, start + batchSize - 1);
+            const checks = [];
+            for (let num = start; num <= end; num++) {
+                checks.push(
+                    new Promise(resolve => {
+                        const img = new Image();
+                        img.onload = () => resolve(num);
+                        img.onerror = () => resolve(null);
+                        img.src = `cart/${num}.png`;
+                    })
+                );
             }
+            const results = await Promise.all(checks);
+            results.forEach(n => {
+                if (n !== null) found.push(n);
+            });
         }
+        found.sort((a, b) => a - b);
         availableCardNums = found;
-        document.getElementById('cardsDetectedInfo').innerText = `• Карт в папке cart/: ${found.length}`;
+        updateCardsCounterLabel();
     }
 
     function renderCardContent(cardNum) {
         if (availableCardNums.includes(cardNum)) {
-            return `<img src="cart/${cardNum}.png" alt="Карта ${cardNum}">`;
+            return `<img src="cart/${cardNum}.png" alt="${t("fallback_card_title", { num: cardNum })}">`;
         }
-        return `<div class="card-fallback-label">МЕМ #${cardNum}<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">cart/${cardNum}.png</div></div>`;
+        return `<div class="card-fallback-label">${t("fallback_card_title", { num: cardNum })}<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">${t("fallback_card_sub", { num: cardNum })}</div></div>`;
     }
 
     function createRoom() {
@@ -1765,7 +1915,7 @@
         const rounds = Number(document.getElementById('inputRounds').value);
         const turnTime = Number(document.getElementById('inputTurnTime').value);
         const voteTime = Number(document.getElementById('inputVoteTime').value);
-        const effectiveCards = availableCardNums.length >= 5 ? availableCardNums.length : 15;
+        const effectiveCards = availableCardNums.length > 0 ? availableCardNums.length : TOTAL_CART_SLOTS;
         SupabaseRoom.createRoom({ rounds, turn_time: turnTime, vote_time: voteTime, total_cards: effectiveCards });
     }
 
@@ -1773,7 +1923,7 @@
         SoundFX.click();
         const code = document.getElementById('inputRoomCode').value.trim();
         if (code.length !== 4) {
-            showToast('Код должен состоять из 4 цифр!');
+            showToast(t("toast_bad_code"));
             return;
         }
         SupabaseRoom.joinRoom(code, false);
@@ -1801,14 +1951,14 @@
         }
         await SupabaseRoom.closeChannel(true);
         currentState = null;
-        setConnectionStatus(hasSupabaseConfig ? 'online' : 'idle', hasSupabaseConfig ? 'Supabase Realtime' : 'Впиши ключ Supabase');
+        setConnectionStatus(hasSupabaseConfig ? 'online' : 'idle', hasSupabaseConfig ? t("status_ready") : t("status_no_key"));
         showScreen('screen-menu');
     }
 
     function playCard(cardNum) {
         if (!currentState || currentState.phase !== 'playing' || currentState.my_played_card) return;
         if (currentState.active_turn_player_id && currentState.active_turn_player_id !== playerId) {
-            showToast('Сейчас ход другого игрока!');
+            showToast(t("toast_not_your_turn"));
             return;
         }
         SoundFX.card();
@@ -1840,7 +1990,7 @@
         if (state.phase === 'lobby') {
             showScreen('screen-lobby');
             document.getElementById('lobbyCode').innerText = state.code;
-            document.getElementById('lobbyPlayerCount').innerText = state.players.length;
+            document.getElementById('lobbyPlayerCountTitle').innerText = t("lobby_players_title", { count: state.players.length });
             document.getElementById('btnAddBot').style.display = isHost ? 'inline-block' : 'none';
             document.getElementById('btnStartGame').style.display = isHost ? 'block' : 'none';
 
@@ -1854,7 +2004,7 @@
                     : `<div class="avatar" style="width:38px;height:38px;font-size:14px;">${p.nick.charAt(0)}</div>`;
                 const hostTag = p.is_host ? ' 👑' : '';
                 const kickBtn = (isHost && p.id !== playerId)
-                    ? `<button class="btn btn-danger" onclick="kickPlayer('${p.id}')">Кикнуть</button>`
+                    ? `<button class="btn btn-danger" onclick="kickPlayer('${p.id}')">${t("btn_leave")}</button>`
                     : '';
 
                 row.innerHTML = `
@@ -1882,7 +2032,7 @@
         const activeTurnPlayer = state.players.find(p => p.id === state.active_turn_player_id);
         document.getElementById('gameActiveTurnPlayer').innerText = activeTurnPlayer
             ? activeTurnPlayer.nick
-            : 'Завершение хода...';
+            : t("game_turn_finishing");
 
         const handArea = document.getElementById('handArea');
         const tableArea = document.getElementById('tableArea');
@@ -1890,13 +2040,12 @@
         const liveGrid = document.getElementById('liveTableCardsGrid');
 
         if (state.phase === 'playing') {
-            document.getElementById('gamePhaseText').innerText = 'Поочерёдный ход';
+            document.getElementById('gamePhaseText').innerText = t("phase_playing");
             handArea.style.display = 'flex';
             tableArea.style.display = 'none';
 
-            // Показываем всем уже скинутые карты прямо в ходе раунда
             const liveCards = state.live_played_cards || [];
-            document.getElementById('livePlayedCount').innerText = liveCards.length;
+            document.getElementById('liveTableTitle').innerText = t("live_table_title", { count: liveCards.length });
             liveGrid.innerHTML = '';
             if (liveCards.length > 0) {
                 liveBanner.classList.add('has-cards');
@@ -1904,7 +2053,7 @@
                     const wrap = document.createElement('div');
                     wrap.className = 'table-card-wrapper';
                     wrap.innerHTML = `
-                        <div style="font-weight:800; font-size:14px;">${item.nick} скинул карту</div>
+                        <div style="font-weight:800; font-size:14px;">${t("live_card_caption", { nick: item.nick })}</div>
                         ${renderCardContent(item.card)}
                     `;
                     liveGrid.appendChild(wrap);
@@ -1918,15 +2067,17 @@
             handGrid.innerHTML = '';
 
             if (state.my_played_card) {
-                document.getElementById('handHint').innerText = `Ты скинул карту! Сейчас ходит: ${activeTurnPlayer ? activeTurnPlayer.nick : '...'}`;
+                document.getElementById('handHint').innerText = t("hand_played_hint", {
+                    player: activeTurnPlayer ? activeTurnPlayer.nick : "..."
+                });
                 const cardDiv = document.createElement('div');
                 cardDiv.className = 'meme-card selected';
                 cardDiv.innerHTML = renderCardContent(state.my_played_card);
                 handGrid.appendChild(cardDiv);
             } else {
                 document.getElementById('handHint').innerText = isMyTurn
-                    ? 'ТВОЙ ХОД! Выбери карточку под ситуацию:'
-                    : `Жди очереди — сейчас ходит ${activeTurnPlayer ? activeTurnPlayer.nick : 'другой игрок'}`;
+                    ? t("hand_your_turn")
+                    : t("hand_wait_turn", { player: activeTurnPlayer ? activeTurnPlayer.nick : "..." });
 
                 state.my_hand.forEach(cNum => {
                     const cardDiv = document.createElement('div');
@@ -1944,7 +2095,7 @@
             tableArea.style.display = 'flex';
 
             const isVoting = state.phase === 'voting';
-            document.getElementById('gamePhaseText').innerText = isVoting ? 'Голосование за лучший мем!' : 'Результаты раунда';
+            document.getElementById('gamePhaseText').innerText = isVoting ? t("phase_voting") : t("phase_round_result");
             document.getElementById('btnSkipVote').style.display = (isVoting && !state.my_vote) ? 'inline-block' : 'none';
 
             const grid = document.getElementById('tableCardsGrid');
@@ -1960,14 +2111,14 @@
                 let actionHtml = '';
                 if (isVoting) {
                     if (isMyCard) {
-                        actionHtml = `<span style="font-size:13px; color:var(--text-muted);">Твоя карта</span>`;
+                        actionHtml = `<span style="font-size:13px; color:var(--text-muted);">${t("vote_my_card")}</span>`;
                     } else if (!state.my_vote) {
-                        actionHtml = `<button class="btn" style="padding:9px 16px; font-size:13px; width:100%;" onclick="voteCard('${item.player_id}')">Голосовать</button>`;
+                        actionHtml = `<button class="btn" style="padding:9px 16px; font-size:13px; width:100%;" onclick="voteCard('${item.player_id}')">${t("btn_vote")}</button>`;
                     } else if (votedForThis) {
-                        actionHtml = `<span style="color:var(--accent); font-weight:800;">✔ Твой выбор</span>`;
+                        actionHtml = `<span style="color:var(--accent); font-weight:800;">${t("vote_chosen")}</span>`;
                     }
                 } else {
-                    actionHtml = `<div style="font-weight:900; color:var(--accent);">+${item.votes_count} балл(ов)</div>`;
+                    actionHtml = `<div style="font-weight:900; color:var(--accent);">${t("vote_points", { count: item.votes_count })}</div>`;
                 }
 
                 wrap.innerHTML = `
@@ -1992,9 +2143,12 @@
             const isActive = p.id === activeTurnPid;
             const row = document.createElement('div');
             row.className = isActive ? 'player-row active-turn' : 'player-row';
+            const badgeHtml = isActive
+                ? `<span style="font-size:11px;color:var(--accent);font-weight:800;margin-left:6px;">${t("turn_badge")}</span>`
+                : '';
             row.innerHTML = `
-                <div><b>${medal} ${p.nick}</b> <span style="font-size:12px;">${statusIcon}</span> ${isActive ? '<span style="font-size:11px;color:var(--accent);font-weight:800;margin-left:6px;">ХОДИТ</span>' : ''}</div>
-                <div style="font-weight:900; color:var(--accent); font-size:16px;">${p.score} б.</div>
+                <div><b>${medal} ${p.nick}</b> <span style="font-size:12px;">${statusIcon}</span>${badgeHtml}</div>
+                <div style="font-weight:900; color:var(--accent); font-size:16px;">${p.score} ${t("score_suffix")}</div>
             `;
             container.appendChild(row);
         });
