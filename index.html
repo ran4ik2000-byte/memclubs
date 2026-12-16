@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:,">
     <title>MemClub — Битва Мемов</title>
     <style>
         :root {
             --bg-main: #09090e;
-            --bg-card: rgba(20, 20, 31, 0.82);
-            --bg-elevated: rgba(34, 34, 52, 0.78);
+            --bg-card: rgba(20, 20, 31, 0.84);
+            --bg-elevated: rgba(34, 34, 52, 0.8);
             --text-main: #ffffff;
             --text-muted: #9898b4;
             --accent: #ff2a38;
@@ -22,8 +23,8 @@
 
         [data-theme="light"] {
             --bg-main: #eef1f6;
-            --bg-card: rgba(255, 255, 255, 0.88);
-            --bg-elevated: rgba(235, 238, 245, 0.9);
+            --bg-card: rgba(255, 255, 255, 0.9);
+            --bg-elevated: rgba(235, 238, 245, 0.92);
             --text-main: #14161a;
             --text-muted: #5c6270;
             --accent: #1d6ef2;
@@ -37,8 +38,8 @@
 
         [data-theme="red"] {
             --bg-main: #0e0305;
-            --bg-card: rgba(28, 7, 11, 0.84);
-            --bg-elevated: rgba(45, 11, 18, 0.82);
+            --bg-card: rgba(28, 7, 11, 0.86);
+            --bg-elevated: rgba(45, 11, 18, 0.84);
             --text-main: #fff2f4;
             --text-muted: #cc8b95;
             --accent: #ff1744;
@@ -52,8 +53,8 @@
 
         [data-theme="green"] {
             --bg-main: #030d07;
-            --bg-card: rgba(8, 28, 16, 0.84);
-            --bg-elevated: rgba(15, 46, 27, 0.82);
+            --bg-card: rgba(8, 28, 16, 0.86);
+            --bg-elevated: rgba(15, 46, 27, 0.84);
             --text-main: #ebfff2;
             --text-muted: #7eb894;
             --accent: #00e676;
@@ -67,8 +68,8 @@
 
         [data-theme="yellow"] {
             --bg-main: #0e0c03;
-            --bg-card: rgba(28, 24, 7, 0.85);
-            --bg-elevated: rgba(46, 39, 12, 0.84);
+            --bg-card: rgba(28, 24, 7, 0.86);
+            --bg-elevated: rgba(46, 39, 12, 0.85);
             --text-main: #fffbeb;
             --text-muted: #c4b578;
             --accent: #ffd600;
@@ -82,8 +83,8 @@
 
         [data-theme="purple"] {
             --bg-main: #090410;
-            --bg-card: rgba(21, 10, 34, 0.85);
-            --bg-elevated: rgba(36, 17, 56, 0.84);
+            --bg-card: rgba(21, 10, 34, 0.86);
+            --bg-elevated: rgba(36, 17, 56, 0.85);
             --text-main: #f8efff;
             --text-muted: #ad8cc9;
             --accent: #b388ff;
@@ -115,7 +116,6 @@
             position: relative;
         }
 
-        /* Декоративные фоновые свечения */
         .ambient-bg {
             position: fixed;
             inset: 0;
@@ -165,7 +165,6 @@
             z-index: 1;
         }
 
-        /* Верхняя панель профиля */
         .top-bar {
             width: 100%;
             display: flex;
@@ -261,7 +260,6 @@
             letter-spacing: 0.6px;
         }
 
-        /* Экраны */
         .screen {
             display: none;
             width: 100%;
@@ -285,7 +283,6 @@
             100% { transform: scale(1); opacity: 1; }
         }
 
-        /* Кнопки и инпуты */
         .btn {
             background: linear-gradient(135deg, var(--accent), var(--accent-hover));
             color: #fff;
@@ -299,22 +296,25 @@
             box-shadow: 0 6px 22px var(--accent-glow);
             text-transform: uppercase;
             letter-spacing: 0.6px;
-            position: relative;
-            overflow: hidden;
         }
 
         [data-theme="yellow"] .btn {
             color: #111;
         }
 
-        .btn:hover {
+        .btn:hover:not(:disabled) {
             transform: translateY(-2px) scale(1.015);
             box-shadow: 0 10px 28px var(--accent-glow);
             filter: brightness(1.05);
         }
 
-        .btn:active {
+        .btn:active:not(:disabled) {
             transform: translateY(1px) scale(0.99);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         .btn-secondary {
@@ -324,7 +324,7 @@
             border: 1px solid var(--border);
         }
 
-        .btn-secondary:hover {
+        .btn-secondary:hover:not(:disabled) {
             background: var(--accent-soft);
             border-color: var(--accent);
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
@@ -343,7 +343,6 @@
         .btn-danger:hover {
             background: #dc2626;
             color: #fff;
-            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.4);
         }
 
         .hero-banner {
@@ -409,7 +408,6 @@
             font-size: 13px;
             color: var(--text-muted);
             font-weight: 700;
-            letter-spacing: 0.3px;
         }
 
         input[type="text"], input[type="number"], select, input[type="file"] {
@@ -420,13 +418,11 @@
             border-radius: 12px;
             font-size: 15px;
             outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
         }
 
         input[type="range"] {
             accent-color: var(--accent);
             cursor: pointer;
-            height: 6px;
         }
 
         input:focus {
@@ -434,7 +430,6 @@
             box-shadow: 0 0 0 3px var(--accent-soft);
         }
 
-        /* Темы */
         .theme-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -454,18 +449,12 @@
             transition: all 0.2s;
         }
 
-        .theme-option:hover {
-            border-color: var(--accent);
-            transform: translateY(-1px);
-        }
-
         .theme-option.selected {
             border-color: var(--accent);
             background: var(--accent-soft);
             box-shadow: 0 0 16px var(--accent-glow);
         }
 
-        /* Лобби */
         .room-code-box {
             background: var(--bg-elevated);
             border: 1.5px dashed var(--accent);
@@ -500,12 +489,6 @@
             padding: 11px 16px;
             border-radius: 14px;
             animation: popIn 0.3s ease;
-            transition: transform 0.2s, border-color 0.2s;
-        }
-
-        .player-row:hover {
-            border-color: var(--accent);
-            transform: translateX(3px);
         }
 
         .player-info {
@@ -514,7 +497,6 @@
             gap: 12px;
         }
 
-        /* Игровой стол */
         .game-header {
             width: 100%;
             display: flex;
@@ -562,7 +544,6 @@
             line-height: 1.35;
         }
 
-        /* Рука игрока */
         .hand-grid {
             display: flex;
             gap: 16px;
@@ -583,6 +564,8 @@
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, box-shadow 0.25s;
             display: flex;
             flex-direction: column;
+            align-items: center;
+            justify-content: center;
             position: relative;
             animation: popIn 0.35s ease;
         }
@@ -606,7 +589,14 @@
             box-shadow: 0 0 24px var(--accent-glow);
         }
 
-        /* Стол голосования */
+        .card-fallback-label {
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--accent);
+            text-align: center;
+            padding: 12px;
+        }
+
         .table-grid {
             display: flex;
             gap: 20px;
@@ -627,12 +617,6 @@
             gap: 11px;
             width: 226px;
             animation: popIn 0.4s ease;
-            transition: transform 0.2s, border-color 0.2s;
-        }
-
-        .table-card-wrapper:hover {
-            transform: translateY(-4px);
-            border-color: var(--accent);
         }
 
         .table-card-wrapper img {
@@ -642,7 +626,6 @@
             border-radius: 12px;
         }
 
-        /* Лидерборд */
         .leaderboard {
             width: 100%;
             background: var(--bg-card);
@@ -689,7 +672,6 @@
 </div>
 
 <div class="container">
-    <!-- Верхняя панель: Аватарка и Ник -->
     <div class="top-bar">
         <div class="profile-badge">
             <img id="topAvatarImg" class="avatar" src="" alt="Ava" style="display:none;">
@@ -699,7 +681,7 @@
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <span class="server-status">
                         <span id="statusDot" class="status-dot"></span>
-                        <span id="statusText">Сервер готов</span>
+                        <span id="statusText">Ожидание подключения</span>
                     </span>
                     <span id="cardsDetectedInfo" style="font-size: 12px; color: var(--text-muted);">• Загрузка карт...</span>
                 </div>
@@ -718,8 +700,8 @@
             <p class="hero-sub">Собирай друзей или ботов, подбирай лучший панчлайн под ситуацию и забирай голоса зала.</p>
         </div>
         <div class="menu-buttons">
-            <button class="btn" onclick="SoundFX.click(); showScreen('screen-create')">Создать комнату</button>
-            <button class="btn" onclick="SoundFX.click(); showScreen('screen-join')">Подключиться</button>
+            <button id="btnOpenCreate" class="btn" onclick="SoundFX.click(); showScreen('screen-create')">Создать комнату</button>
+            <button id="btnOpenJoin" class="btn" onclick="SoundFX.click(); showScreen('screen-join')">Подключиться</button>
             <button class="btn btn-secondary" onclick="SoundFX.click(); showScreen('screen-settings')">Настройки</button>
         </div>
     </div>
@@ -768,7 +750,7 @@
                 <label>Время ожидания голосования (секунды)</label>
                 <input type="number" id="inputVoteTime" min="10" max="120" value="20">
             </div>
-            <button class="btn" onclick="createRoom()">Сохранить и создать</button>
+            <button id="btnConfirmCreate" class="btn" onclick="createRoom()">Сохранить и создать</button>
             <button class="btn btn-secondary" onclick="SoundFX.click(); showScreen('screen-menu')">Отмена</button>
         </div>
     </div>
@@ -781,7 +763,7 @@
                 <label>Введите 4-значный код комнаты</label>
                 <input type="text" id="inputRoomCode" maxlength="4" placeholder="0000" style="font-size: 30px; text-align: center; letter-spacing: 10px; font-weight: 900;">
             </div>
-            <button class="btn" onclick="joinRoom()">Войти в комнату</button>
+            <button id="btnConfirmJoin" class="btn" onclick="joinRoom()">Войти в комнату</button>
             <button class="btn btn-secondary" onclick="SoundFX.click(); showScreen('screen-menu')">Назад</button>
         </div>
     </div>
@@ -820,19 +802,16 @@
 
         <div class="situation-box" id="gameSituation">Загрузка ситуации...</div>
 
-        <!-- Зона стола (когда голосуем или смотрим результаты) -->
         <div id="tableArea" style="width: 100%; display: none; flex-direction: column; align-items: center; gap: 18px;">
             <div class="table-grid" id="tableCardsGrid"></div>
             <button id="btnSkipVote" class="btn btn-secondary" onclick="voteCard('skip')">Пропустить голосование</button>
         </div>
 
-        <!-- Зона руки игрока -->
         <div id="handArea" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
             <div style="margin-bottom: 10px; color: var(--text-muted); font-size: 14px; font-weight: 600;" id="handHint">Выбери самую смешную карточку под ситуацию:</div>
             <div class="hand-grid" id="playerHandGrid"></div>
         </div>
 
-        <!-- Топ по баллам за игру -->
         <div class="leaderboard">
             <h3>🏆 Топ игроков по баллам</h3>
             <div class="players-list" id="gameLeaderboard"></div>
@@ -854,18 +833,21 @@
 <div id="toast" class="toast">Уведомление</div>
 
 <script>
-    // Подключение к серверу MemClub на Render.com
-    const SERVER_URL = "wss://memclubs.onrender.com";
+    const SERVER_WS_URL = "wss://memclubs.onrender.com";
+    const SERVER_HTTP_URL = "https://memclubs.onrender.com";
 
-    // Звуковой движок на Web Audio API
     const SoundFX = {
         ctx: null,
         init() {
-            if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) this.ctx = new AudioCtx();
+            }
         },
         playTone(freq, type, duration, vol = 0.12) {
             try {
                 this.init();
+                if (!this.ctx) return;
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
                 osc.type = type;
@@ -888,7 +870,7 @@
         }
     };
 
-    let playerId = localStorage.getItem('memclub_pid') || ('p_' + Math.random().toString(36).substr(2, 9));
+    let playerId = localStorage.getItem('memclub_pid') || ('p_' + Math.random().toString(36).slice(2, 11));
     localStorage.setItem('memclub_pid', playerId);
 
     let profile = {
@@ -899,16 +881,29 @@
 
     let tempAvatar = profile.avatar;
     let selectedTheme = profile.theme;
-    let totalCardsFound = 10;
+    let totalCardsFound = 0;
     let loadedSituations = [];
     let ws = null;
+    let pingInterval = null;
     let currentState = null;
 
     window.addEventListener('DOMContentLoaded', async () => {
         applyProfileUI();
         await loadSituationsTxt();
         await detectCardsInFolder();
+        wakeUpServerQuietly();
     });
+
+    async function wakeUpServerQuietly() {
+        try {
+            const resp = await fetch(`${SERVER_HTTP_URL}/`, { cache: 'no-store' });
+            if (resp.ok) {
+                setConnectionStatus('wake', 'Сервер готов');
+            }
+        } catch (e) {
+            setConnectionStatus('wake', 'Сервер просыпается...');
+        }
+    }
 
     function setConnectionStatus(mode, label) {
         const dot = document.getElementById('statusDot');
@@ -922,7 +917,7 @@
         t.innerText = msg;
         t.style.display = 'block';
         clearTimeout(window._toastTimer);
-        window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3000);
+        window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
     }
 
     function showScreen(id) {
@@ -1007,7 +1002,7 @@
 
     async function loadSituationsTxt() {
         try {
-            const resp = await fetch('situations.txt?v=' + Date.now());
+            const resp = await fetch('situations.txt?v=' + Date.now(), { cache: 'no-store' });
             if (resp.ok) {
                 const text = await resp.text();
                 loadedSituations = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
@@ -1024,9 +1019,8 @@
 
     async function detectCardsInFolder() {
         let count = 0;
-        let checking = true;
-        while (checking && count < 200) {
-            const nextNum = count + 1;
+        const maxScan = 50;
+        for (let nextNum = 1; nextNum <= maxScan; nextNum++) {
             const exists = await new Promise(resolve => {
                 const img = new Image();
                 img.onload = () => resolve(true);
@@ -1036,34 +1030,70 @@
             if (exists) {
                 count = nextNum;
             } else {
-                checking = false;
+                break;
             }
         }
-        totalCardsFound = count > 0 ? count : 1;
+        totalCardsFound = count;
         document.getElementById('cardsDetectedInfo').innerText = `• Карт в колоде: ${count} шт.`;
     }
 
-    function connectWebSocket(onOpenCallback) {
+    function renderCardContent(cardNum) {
+        if (totalCardsFound > 0 && cardNum <= totalCardsFound) {
+            return `<img src="cart/${cardNum}.png" alt="Карта ${cardNum}">`;
+        }
+        return `<div class="card-fallback-label">МЕМ #${cardNum}<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">cart/${cardNum}.png</div></div>`;
+    }
+
+    async function connectWebSocket(onOpenCallback) {
         if (ws && ws.readyState === WebSocket.OPEN) {
             onOpenCallback();
             return;
         }
-        setConnectionStatus('connecting', 'Подключение...');
-        showToast('Подключение к серверу...');
-        ws = new WebSocket(`${SERVER_URL}/ws/${playerId}`);
+
+        setConnectionStatus('connecting', 'Будим сервер...');
+        showToast('Подключаемся к Render...');
+
+        try {
+            await fetch(`${SERVER_HTTP_URL}/`, { cache: 'no-store' });
+        } catch (e) {}
+
+        try {
+            ws = new WebSocket(`${SERVER_WS_URL}/ws/${playerId}`);
+        } catch (e) {
+            setConnectionStatus('offline', 'Ошибка WS');
+            showToast('Не удалось открыть WebSocket-соединение');
+            return;
+        }
+
+        let opened = false;
+        const timeout = setTimeout(() => {
+            if (!opened) {
+                setConnectionStatus('offline', 'Таймаут');
+                showToast('Сервер Render долго отвечает. Проверь его статус на Render.com');
+            }
+        }, 12000);
 
         ws.onopen = () => {
+            opened = true;
+            clearTimeout(timeout);
             setConnectionStatus('online', 'Онлайн');
+            if (pingInterval) clearInterval(pingInterval);
+            pingInterval = setInterval(() => {
+                if (ws && ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify({ action: 'ping' }));
+                }
+            }, 25000);
             onOpenCallback();
         };
 
         ws.onmessage = (event) => {
             const data = JSON.parse(event.data);
+            if (data.type === 'pong') return;
             if (data.type === 'error') {
                 showToast(data.message);
             } else if (data.type === 'kicked') {
                 showToast('Создатель комнаты кикнул вас!');
-                ws.close();
+                closeSocketCleanly();
                 showScreen('screen-menu');
             } else if (data.type === 'timer_tick') {
                 document.getElementById('gameTimer').innerText = data.timer;
@@ -1074,23 +1104,37 @@
         };
 
         ws.onclose = () => {
-            setConnectionStatus('connecting', 'Не в сети');
+            clearTimeout(timeout);
+            if (pingInterval) clearInterval(pingInterval);
+            setConnectionStatus('offline', 'Не в сети');
         };
 
         ws.onerror = () => {
-            setConnectionStatus('connecting', 'Ошибка связи');
+            clearTimeout(timeout);
+            setConnectionStatus('offline', 'Ошибка связи');
             showToast('Ошибка связи с сервером Render!');
         };
+    }
+
+    function closeSocketCleanly() {
+        if (pingInterval) clearInterval(pingInterval);
+        if (ws) {
+            ws.onclose = null;
+            ws.onerror = null;
+            ws.close();
+            ws = null;
+        }
     }
 
     function createRoom() {
         SoundFX.click();
         if (totalCardsFound < 5) {
-            showToast('Добавь минимум 5 картинок (1.png - 5.png) в папку cart!');
+            showToast('Подсказка: закинь 1.png..5.png в папку cart/');
         }
-        const rounds = document.getElementById('inputRounds').value;
-        const turnTime = document.getElementById('inputTurnTime').value;
-        const voteTime = document.getElementById('inputVoteTime').value;
+        const rounds = Number(document.getElementById('inputRounds').value);
+        const turnTime = Number(document.getElementById('inputTurnTime').value);
+        const voteTime = Number(document.getElementById('inputVoteTime').value);
+        const effectiveCards = totalCardsFound > 0 ? totalCardsFound : 15;
 
         connectWebSocket(() => {
             ws.send(JSON.stringify({
@@ -1099,10 +1143,10 @@
                 avatar: profile.avatar,
                 situations: loadedSituations,
                 settings: {
-                    rounds: rounds,
+                    rounds,
                     turn_time: turnTime,
                     vote_time: voteTime,
-                    total_cards: totalCardsFound
+                    total_cards: effectiveCards
                 }
             }));
         });
@@ -1118,7 +1162,7 @@
         connectWebSocket(() => {
             ws.send(JSON.stringify({
                 action: 'join_room',
-                code: code,
+                code,
                 nick: profile.nick,
                 avatar: profile.avatar
             }));
@@ -1127,22 +1171,31 @@
 
     function addBot() {
         SoundFX.click();
-        ws.send(JSON.stringify({ action: 'add_bot' }));
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ action: 'add_bot' }));
+        }
     }
 
     function kickPlayer(targetId) {
         SoundFX.click();
-        ws.send(JSON.stringify({ action: 'kick_player', target_id: targetId }));
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ action: 'kick_player', target_id: targetId }));
+        }
     }
 
     function startGame() {
         SoundFX.win();
-        ws.send(JSON.stringify({ action: 'start_game' }));
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ action: 'start_game' }));
+        }
     }
 
     function leaveRoom() {
         SoundFX.click();
-        if (ws) ws.close();
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ action: 'leave_room' }));
+        }
+        closeSocketCleanly();
         currentState = null;
         showScreen('screen-menu');
     }
@@ -1161,7 +1214,9 @@
 
     function restartLobby() {
         SoundFX.click();
-        ws.send(JSON.stringify({ action: 'restart_lobby' }));
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ action: 'restart_lobby' }));
+        }
     }
 
     function renderRoomState(state) {
@@ -1227,7 +1282,7 @@
                 document.getElementById('handHint').innerText = 'Ты скинул карту! Ждём остальных игроков...';
                 const cardDiv = document.createElement('div');
                 cardDiv.className = 'meme-card selected';
-                cardDiv.innerHTML = `<img src="cart/${state.my_played_card}.png" alt="Карта">`;
+                cardDiv.innerHTML = renderCardContent(state.my_played_card);
                 handGrid.appendChild(cardDiv);
             } else {
                 document.getElementById('handHint').innerText = 'Выбери самую смешную карточку под ситуацию:';
@@ -1235,7 +1290,7 @@
                     const cardDiv = document.createElement('div');
                     cardDiv.className = 'meme-card';
                     cardDiv.onclick = () => playCard(cNum);
-                    cardDiv.innerHTML = `<img src="cart/${cNum}.png" alt="Карта ${cNum}">`;
+                    cardDiv.innerHTML = renderCardContent(cNum);
                     handGrid.appendChild(cardDiv);
                 });
             }
@@ -1272,7 +1327,7 @@
 
                 wrap.innerHTML = `
                     <div style="font-weight:800; font-size:14px;">${item.nick}</div>
-                    <img src="cart/${item.card}.png" alt="Мем">
+                    ${renderCardContent(item.card)}
                     ${actionHtml}
                 `;
                 grid.appendChild(wrap);
