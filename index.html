@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MemClub — Битва Мемов</title>
+    <style>
+        :root {
+            --bg-main: #0d0d12;
+            --bg-card: #181822;
+            --bg-elevated: #232332;
+            --text-main: #ffffff;
+            --text-muted: #9a9ab0;
+            --accent: #e50914;
+            --accent-hover: #ff1e2b;
+            --accent-glow: rgba(229, 9, 20, 0.4);
+            --border: #2e2e42;
+        }
+
+        [data-theme="light"] {
+            --bg-main: #f0f2f5;
+            --bg-card: #ffffff;
+            --bg-elevated: #e4e6eb;
+            --text-main: #1c1e21;
+            --text-muted: #65676b;
+            --accent: #1877f2;
+            --accent-hover: #166fe5;
+            --accent-glow: rgba(24, 119, 242, 0.3);
+            --border: #ced0d4;
+        }
+
+        [data-theme="red"] {
+            --bg-main: #120507;
+            --bg-card: #1f090d;
+            --bg-elevated: #2e0e14;
+            --text-main: #fff0f2;
+            --text-muted: #c98a93;
+            --accent: #ff1744;
+            --accent-hover: #ff4569;
+            --accent-glow: rgba(255, 23, 68, 0.45);
+            --border: #4a151f;
+        }
+
+        [data-theme="green"] {
+            --bg-main: #05120a;
+            --bg-card: #0a2113;
+            --bg-elevated: #11331e;
+            --text-main: #e8fff0;
+            --text-muted: #82b896;
+            --accent: #00e676;
+            --accent-hover: #33eb91;
+            --accent-glow: rgba(0, 230, 118, 0.35);
+            --border: #194d2d;
+        }
+
+        [data-theme="yellow"] {
+            --bg-main: #121005;
+            --bg-card: #211d0a;
+            --bg-elevated: #332c0f;
+            --text-main: #fffbe6;
+            --text-muted: #bfb37a;
+            --accent: #ffd600;
+            --accent-hover: #ffe033;
+            --accent-glow: rgba(255, 214, 0, 0.35);
+            --border: #4d4316;
+        }
+
+        [data-theme="purple"] {
+            --bg-main: #0d0614;
+            --bg-card: #190c26;
+            --bg-elevated: #26133b;
+            --text-main: #f6ebff;
+            --text-muted: #a689c4;
+            --accent: #b388ff;
+            --accent-hover: #c6a4ff;
+            --accent-glow: rgba(179, 136, 255, 0.4);
+            --border: #3c1e5c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background-color 0.3s, color 0.3s;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        /* Верхняя панель профиля */
+        .top-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            padding: 12px 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+        }
+
+        .profile-badge {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent);
+            background: var(--bg-elevated);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            background: linear-gradient(45deg, var(--accent), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        /* Экраны */
+        .screen {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            70% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Кнопки и инпуты */
+        .btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 15px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px var(--accent-glow);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        [data-theme="yellow"] .btn {
+            color: #111;
+        }
+
+        .btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--accent-glow);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-elevated);
+            color: var(--text-main);
+            box-shadow: none;
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+            box-shadow: none;
+        }
+
+        .btn-danger {
+            background: #d32f2f;
+            color: #fff;
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 8px;
+            box-shadow: none;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 100%;
+            max-width: 340px;
+            margin-top: 40px;
+        }
+
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 28px;
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        input[type="text"], input[type="number"], select {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+        }
+
+        /* Темы */
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .theme-option {
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid var(--border);
+            background: var(--bg-elevated);
+            color: var(--text-main);
+            cursor: pointer;
+            text-align: center;
+            font-weight: 600;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .theme-option.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        /* Лобби */
+        .room-code-box {
+            background: var(--bg-elevated);
+            border: 2px dashed var(--accent);
+            padding: 16px 32px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .room-code {
+            font-size: 42px;
+            font-weight: 900;
+            letter-spacing: 8px;
+            color: var(--accent);
+        }
+
+        .players-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .player-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-elevated);
+            padding: 10px 16px;
+            border-radius: 12px;
+            animation: popIn 0.3s ease;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Игровой стол */
+        .game-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            padding: 14px 20px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .timer-badge {
+            background: var(--accent);
+            color: #fff;
+            font-weight: 900;
+            font-size: 20px;
+            padding: 6px 16px;
+            border-radius: 10px;
+            min-width: 70px;
+            text-align: center;
+        }
+
+        [data-theme="yellow"] .timer-badge {
+            color: #111;
+        }
+
+        .situation-box {
+            width: 100%;
+            background: linear-gradient(135deg, var(--bg-card), var(--bg-elevated));
+            border: 2px solid var(--accent);
+            border-radius: 20px;
+            padding: 28px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 30px var(--accent-glow);
+            animation: popIn 0.4s ease;
+        }
+
+        /* Рука игрока */
+        .hand-grid {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .meme-card {
+            width: 185px;
+            height: 220px;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            animation: popIn 0.35s ease;
+        }
+
+        .meme-card:hover {
+            transform: translateY(-12px) scale(1.04);
+            border-color: var(--accent);
+            box-shadow: 0 12px 25px var(--accent-glow);
+            z-index: 5;
+        }
+
+        .meme-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .meme-card.selected {
+            border: 3px solid var(--accent);
+            transform: translateY(-8px);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        /* Стол голосования */
+        .table-grid {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .table-card-wrapper {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 220px;
+            animation: popIn 0.4s ease;
+        }
+
+        .table-card-wrapper img {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        /* Лидерборд */
+        .leaderboard {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-top: 24px;
+        }
+
+        .leaderboard h3 {
+            margin-bottom: 12px;
+            font-size: 16px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--accent);
+            color: #fff;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+            z-index: 999;
+            display: none;
+            animation: popIn 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Верхняя панель: Аватарка и Ник -->
+    <div class="top-bar">
+        <div class="profile-badge">
+            <img id="topAvatarImg" class="avatar" src="" alt="Ava" style="display:none;">
+            <div id="topAvatarFallback" class="avatar">😎</div>
+            <div>
+                <div id="topNick" style="font-weight: 800; font-size: 18px;">Игрок</div>
+                <div id="cardsDetectedInfo" style="font-size: 12px; color: var(--text-muted);">Загрузка карт...</div>
+            </div>
+        </div>
+        <div class="logo">MEMCLUB</div>
+    </div>
+
+    <!-- ГЛАВНОЕ МЕНЮ -->
+    <div id="screen-menu" class="screen active">
+        <div class="menu-buttons">
+            <button class="btn" onclick="SoundFX.click(); showScreen('screen-create')">Создать комнату</button>
+            <button class="btn" onclick="SoundFX.click(); showScreen('screen-join')">Подключиться</button>
+            <button class="btn btn-secondary" onclick="SoundFX.click(); showScreen('screen-settings')">Настройки</button>
+        </div>
+    </div>
+
+    <!-- НАСТРОЙКИ ПРОФИЛЯ -->
+    <div id="screen-settings" class="screen">
+        <div class="panel">
+            <h2>Настройки профиля</h2>
+            <div class="form-group">
+                <label>Аватарка (из галереи)</label>
+                <input type="file" id="inputAvatar" accept="image/*" onchange="previewAvatar(event)">
+            </div>
+            <div class="form-group">
+                <label>Никнейм</label>
+                <input type="text" id="inputNick" maxlength="18" placeholder="Введи свой ник">
+            </div>
+            <div class="form-group">
+                <label>Тема оформления</label>
+                <div class="theme-grid" id="themeSelector">
+                    <div class="theme-option" data-val="dark" onclick="selectTheme('dark')">Темная</div>
+                    <div class="theme-option" data-val="light" onclick="selectTheme('light')">Светлая</div>
+                    <div class="theme-option" data-val="red" onclick="selectTheme('red')">Красная</div>
+                    <div class="theme-option" data-val="green" onclick="selectTheme('green')">Зелёная</div>
+                    <div class="theme-option" data-val="yellow" onclick="selectTheme('yellow')">Желтая</div>
+                    <div class="theme-option" data-val="purple" onclick="selectTheme('purple')">Фиолетовая</div>
+                </div>
+            </div>
+            <button class="btn" onclick="saveSettings()">Сохранить</button>
+            <button class="btn btn-secondary" onclick="SoundFX.click(); showScreen('screen-menu')">Назад</button>
+        </div>
+    </div>
+
+    <!-- СОЗДАНИЕ КОМНАТЫ -->
+    <div id="screen-create" class="screen">
+        <div class="panel">
+            <h2>Настройки комнаты</h2>
+            <div class="form-group">
+                <label>Количество раундов (от 3 до 15): <b id="lblRounds">5</b></label>
+                <input type="range" id="inputRounds" min="3" max="15" value="5" oninput="document.getElementById('lblRounds').innerText = this.value">
+            </div>
+            <div class="form-group">
+                <label>Время хода игрока (секунды)</label>
+                <input type="number" id="inputTurnTime" min="10" max="120" value="30">
+            </div>
+            <div class="form-group">
+                <label>Время ожидания голосования (секунды)</label>
+                <input type="number" id="inputVoteTime" min="10" max="120" value="20">
+            </div>
+            <button class="btn" onclick="createRoom()">Сохранить и создать</button>
+            <button class="btn btn-secondary" onclick="SoundFX.click(); showScreen('screen-menu')">Отмена</button>
+        </div>
+    </div>
+
+    <!-- ПОДКЛЮЧЕНИЕ К КОМНАТЕ -->
+    <div id="screen-join" class="screen">
+        <div class="panel">
+            <h2>Подключиться к игре</h2>
+            <div class="form-group">
+                <label>Введите 4-значный код комнаты</label>
+                <input type="text" id="inputRoomCode" maxlength="4" placeholder="0000" style="font-size: 28px; text-align: center; letter-spacing: 8px; font-weight: bold;">
+            </div>
+            <button class="btn" onclick="joinRoom()">Войти в комнату</button>
+            <button class="btn btn-secondary" onclick="SoundFX.click(); showScreen('screen-menu')">Назад</button>
+        </div>
+    </div>
+
+    <!-- ЛОББИ ОЖИДАНИЯ -->
+    <div id="screen-lobby" class="screen">
+        <div class="panel" style="max-width: 600px;">
+            <div class="room-code-box">
+                <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 4px;">КОД ДЛЯ ПОДКЛЮЧЕНИЯ</div>
+                <div class="room-code" id="lobbyCode">----</div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3>Игроки в комнате (<span id="lobbyPlayerCount">0</span>/10)</h3>
+                <button id="btnAddBot" class="btn btn-secondary" style="padding: 8px 16px; font-size: 13px;" onclick="addBot()">+ Добавить бота</button>
+            </div>
+
+            <div class="players-list" id="lobbyPlayersList"></div>
+
+            <button id="btnStartGame" class="btn" onclick="startGame()">Старт игры</button>
+            <button class="btn btn-secondary" onclick="leaveRoom()">Выйти</button>
+        </div>
+    </div>
+
+    <!-- ИГРОВОЙ ПРОЦЕСС -->
+    <div id="screen-game" class="screen">
+        <div class="game-header">
+            <div>
+                <span style="color: var(--text-muted);">Раунд:</span> <b id="gameRound">1/5</b>
+                <span style="margin-left: 14px; color: var(--text-muted);">Первым ходит:</span> <b id="gameFirstPlayer" style="color: var(--accent);">...</b>
+            </div>
+            <div id="gamePhaseText" style="font-weight: 800; text-transform: uppercase;">Выбор карты</div>
+            <div class="timer-badge" id="gameTimer">30</div>
+        </div>
+
+        <div class="situation-box" id="gameSituation">Загрузка ситуации...</div>
+
+        <!-- Зона стола (когда голосуем или смотрим результаты) -->
+        <div id="tableArea" style="width: 100%; display: none; flex-direction: column; align-items: center; gap: 16px;">
+            <div class="table-grid" id="tableCardsGrid"></div>
+            <button id="btnSkipVote" class="btn btn-secondary" onclick="voteCard('skip')">Пропустить голосование</button>
+        </div>
+
+        <!-- Зона руки игрока -->
+        <div id="handArea" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+            <div style="margin-bottom: 10px; color: var(--text-muted); font-size: 14px;" id="handHint">Выбери самую смешную карточку под ситуацию:</div>
+            <div class="hand-grid" id="playerHandGrid"></div>
+        </div>
+
+        <!-- Топ по баллам за игру -->
+        <div class="leaderboard">
+            <h3>🏆 Топ игроков по баллам</h3>
+            <div class="players-list" id="gameLeaderboard"></div>
+        </div>
+    </div>
+
+    <!-- ИТОГИ ИГРЫ -->
+    <div id="screen-gameover" class="screen">
+        <div class="panel" style="max-width: 600px; text-align: center;">
+            <h1 style="font-size: 32px; color: var(--accent);">🎉 Игра окончена!</h1>
+            <p style="color: var(--text-muted);">Финальный рейтинг игроков:</p>
+            <div class="players-list" id="finalLeaderboard"></div>
+            <button id="btnRestartLobby" class="btn" onclick="restartLobby()">Вернуться в лобби</button>
+            <button class="btn btn-secondary" onclick="leaveRoom()">В главное меню</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast">Уведомление</div>
+
+<script>
+    // ==========================================
+    // НАСТРОЙКА ПОДКЛЮЧЕНИЯ К RENDER.COM
+    // Замени на свой URL после деплоя на Render!
+    // ==========================================
+    const SERVER_URL = "wss://твой-сервер.onrender.com";
+
+    // Звуковой движок на Web Audio API (без внешних файлов)
+    const SoundFX = {
+        ctx: null,
+        init() {
+            if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        },
+        playTone(freq, type, duration, vol = 0.12) {
+            try {
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            } catch (e) {}
+        },
+        click() { this.playTone(520, 'sine', 0.08); },
+        card() { this.playTone(340, 'triangle', 0.15); setTimeout(() => this.playTone(680, 'sine', 0.12), 60); },
+        vote() { this.playTone(600, 'sine', 0.1); setTimeout(() => this.playTone(850, 'sine', 0.18), 80); },
+        win() {
+            [523, 659, 784, 1046].forEach((f, i) => {
+                setTimeout(() => this.playTone(f, 'triangle', 0.25, 0.15), i * 110);
+            });
+        }
+    };
+
+    // Состояние клиента
+    let playerId = localStorage.getItem('memclub_pid') || ('p_' + Math.random().toString(36).substr(2, 9));
+    localStorage.setItem('memclub_pid', playerId);
+
+    let profile = {
+        nick: localStorage.getItem('memclub_nick') || 'Игрок_' + Math.floor(100 + Math.random() * 899),
+        avatar: localStorage.getItem('memclub_avatar') || '',
+        theme: localStorage.getItem('memclub_theme') || 'dark'
+    };
+
+    let tempAvatar = profile.avatar;
+    let selectedTheme = profile.theme;
+    let totalCardsFound = 10;
+    let loadedSituations = [];
+    let ws = null;
+    let currentState = null;
+
+    // Инициализация при запуске
+    window.addEventListener('DOMContentLoaded', async () => {
+        applyProfileUI();
+        await loadSituationsTxt();
+        await detectCardsInFolder();
+    });
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.style.display = 'block';
+        setTimeout(() => { t.style.display = 'none'; }, 3000);
+    }
+
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    // Профиль и темы
+    function applyProfileUI() {
+        document.documentElement.setAttribute('data-theme', profile.theme);
+        document.getElementById('topNick').innerText = profile.nick;
+        document.getElementById('inputNick').value = profile.nick;
+
+        const img = document.getElementById('topAvatarImg');
+        const fb = document.getElementById('topAvatarFallback');
+        if (profile.avatar) {
+            img.src = profile.avatar;
+            img.style.display = 'block';
+            fb.style.display = 'none';
+        } else {
+            img.style.display = 'none';
+            fb.style.display = 'flex';
+            fb.innerText = profile.nick.charAt(0).toUpperCase();
+        }
+
+        document.querySelectorAll('.theme-option').forEach(el => {
+            el.classList.toggle('selected', el.dataset.val === profile.theme);
+        });
+    }
+
+    function selectTheme(theme) {
+        SoundFX.click();
+        selectedTheme = theme;
+        document.documentElement.setAttribute('data-theme', theme);
+        document.querySelectorAll('.theme-option').forEach(el => {
+            el.classList.toggle('selected', el.dataset.val === theme);
+        });
+    }
+
+    function previewAvatar(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            // Сжимаем аватарку через canvas, чтобы не перегружать WebSocket
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                canvas.width = 100;
+                canvas.height = 100;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, 100, 100);
+                tempAvatar = canvas.toDataURL('image/jpeg', 0.7);
+            };
+            img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function saveSettings() {
+        SoundFX.win();
+        const nickVal = document.getElementById('inputNick').value.trim();
+        if (nickVal) profile.nick = nickVal;
+        profile.avatar = tempAvatar;
+        profile.theme = selectedTheme;
+
+        localStorage.setItem('memclub_nick', profile.nick);
+        localStorage.setItem('memclub_avatar', profile.avatar);
+        localStorage.setItem('memclub_theme', profile.theme);
+
+        applyProfileUI();
+        showToast('Настройки сохранены!');
+        showScreen('screen-menu');
+    }
+
+    // Загрузка situations.txt
+    async function loadSituationsTxt() {
+        try {
+            const resp = await fetch('situations.txt?v=' + Date.now());
+            if (resp.ok) {
+                const text = await resp.text();
+                loadedSituations = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+            }
+        } catch (e) {}
+        if (loadedSituations.length === 0) {
+            loadedSituations = [
+                "Когда сказал «я буду через 5 минут», но ещё даже не оделся",
+                "Моё лицо, когда спросили, на что я потратил все деньги",
+                "Когда случайно нажал «Ответить всем» в рабочем чате"
+            ];
+        }
+    }
+
+    // Автоматический подсчёт карточек в папке cart/ (1.png, 2.png, ...)
+    async function detectCardsInFolder() {
+        let count = 0;
+        let checking = true;
+        while (checking && count < 200) {
+            const nextNum = count + 1;
+            const exists = await new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => resolve(true);
+                img.onerror = () => resolve(false);
+                img.src = `cart/${nextNum}.png`;
+            });
+            if (exists) {
+                count = nextNum;
+            } else {
+                checking = false;
+            }
+        }
+        totalCardsFound = count > 0 ? count : 1;
+        document.getElementById('cardsDetectedInfo').innerText = `Карт в колоде: ${count} шт.`;
+    }
+
+    // WebSocket соединение
+    function connectWebSocket(onOpenCallback) {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            onOpenCallback();
+            return;
+        }
+        showToast('Подключение к серверу...');
+        ws = new WebSocket(`${SERVER_URL}/ws/${playerId}`);
+
+        ws.onopen = () => {
+            onOpenCallback();
+        };
+
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            if (data.type === 'error') {
+                showToast(data.message);
+            } else if (data.type === 'kicked') {
+                showToast('Создатель комнаты кикнул вас!');
+                ws.close();
+                showScreen('screen-menu');
+            } else if (data.type === 'timer_tick') {
+                document.getElementById('gameTimer').innerText = data.timer;
+            } else if (data.type === 'room_state') {
+                currentState = data;
+                renderRoomState(data);
+            }
+        };
+
+        ws.onerror = () => {
+            showToast('Ошибка связи с сервером Render!');
+        };
+    }
+
+    function createRoom() {
+        SoundFX.click();
+        if (totalCardsFound < 5) {
+            showToast('Добавь минимум 5 картинок (1.png - 5.png) в папку cart!');
+        }
+        const rounds = document.getElementById('inputRounds').value;
+        const turnTime = document.getElementById('inputTurnTime').value;
+        const voteTime = document.getElementById('inputVoteTime').value;
+
+        connectWebSocket(() => {
+            ws.send(JSON.stringify({
+                action: 'create_room',
+                nick: profile.nick,
+                avatar: profile.avatar,
+                situations: loadedSituations,
+                settings: {
+                    rounds: rounds,
+                    turn_time: turnTime,
+                    vote_time: voteTime,
+                    total_cards: totalCardsFound
+                }
+            }));
+        });
+    }
+
+    function joinRoom() {
+        SoundFX.click();
+        const code = document.getElementById('inputRoomCode').value.trim();
+        if (code.length !== 4) {
+            showToast('Код должен состоять из 4 цифр!');
+            return;
+        }
+        connectWebSocket(() => {
+            ws.send(JSON.stringify({
+                action: 'join_room',
+                code: code,
+                nick: profile.nick,
+                avatar: profile.avatar
+            }));
+        });
+    }
+
+    function addBot() {
+        SoundFX.click();
+        ws.send(JSON.stringify({ action: 'add_bot' }));
+    }
+
+    function kickPlayer(targetId) {
+        SoundFX.click();
+        ws.send(JSON.stringify({ action: 'kick_player', target_id: targetId }));
+    }
+
+    function startGame() {
+        SoundFX.win();
+        ws.send(JSON.stringify({ action: 'start_game' }));
+    }
+
+    function leaveRoom() {
+        SoundFX.click();
+        if (ws) ws.close();
+        currentState = null;
+        showScreen('screen-menu');
+    }
+
+    function playCard(cardNum) {
+        if (!currentState || currentState.phase !== 'playing' || currentState.my_played_card) return;
+        SoundFX.card();
+        ws.send(JSON.stringify({ action: 'play_card', card: cardNum }));
+    }
+
+    function voteCard(targetId) {
+        if (!currentState || currentState.phase !== 'voting' || currentState.my_vote) return;
+        SoundFX.vote();
+        ws.send(JSON.stringify({ action: 'vote_card', target_id: targetId }));
+    }
+
+    function restartLobby() {
+        SoundFX.click();
+        ws.send(JSON.stringify({ action: 'restart_lobby' }));
+    }
+
+    // Отрисовка состояния комнаты и игры
+    function renderRoomState(state) {
+        const isHost = state.host_id === playerId;
+
+        if (state.phase === 'lobby') {
+            showScreen('screen-lobby');
+            document.getElementById('lobbyCode').innerText = state.code;
+            document.getElementById('lobbyPlayerCount').innerText = state.players.length;
+            document.getElementById('btnAddBot').style.display = isHost ? 'inline-block' : 'none';
+            document.getElementById('btnStartGame').style.display = isHost ? 'block' : 'none';
+
+            const list = document.getElementById('lobbyPlayersList');
+            list.innerHTML = '';
+            state.players.forEach(p => {
+                const row = document.createElement('div');
+                row.className = 'player-row';
+                const avaHtml = p.avatar
+                    ? `<img src="${p.avatar}" class="avatar" style="width:36px;height:36px;">`
+                    : `<div class="avatar" style="width:36px;height:36px;font-size:14px;">${p.nick.charAt(0)}</div>`;
+                const hostTag = p.is_host ? ' 👑' : '';
+                const kickBtn = (isHost && p.id !== playerId)
+                    ? `<button class="btn btn-danger" onclick="kickPlayer('${p.id}')">Кикнуть</button>`
+                    : '';
+
+                row.innerHTML = `
+                    <div class="player-info">${avaHtml} <b>${p.nick}${hostTag}</b></div>
+                    ${kickBtn}
+                `;
+                list.appendChild(row);
+            });
+            return;
+        }
+
+        if (state.phase === 'game_over') {
+            SoundFX.win();
+            showScreen('screen-gameover');
+            document.getElementById('btnRestartLobby').style.display = isHost ? 'block' : 'none';
+            renderLeaderboard('finalLeaderboard', state.players);
+            return;
+        }
+
+        // Активная фаза игры (playing / voting / round_result)
+        showScreen('screen-game');
+        document.getElementById('gameRound').innerText = `${state.current_round}/${state.settings.rounds}`;
+        document.getElementById('gameTimer').innerText = state.timer;
+        document.getElementById('gameSituation').innerText = state.current_situation;
+
+        const firstP = state.players.find(p => p.id === state.first_player_id);
+        document.getElementById('gameFirstPlayer').innerText = firstP ? firstP.nick : '...';
+
+        const handArea = document.getElementById('handArea');
+        const tableArea = document.getElementById('tableArea');
+
+        if (state.phase === 'playing') {
+            document.getElementById('gamePhaseText').innerText = 'Кидайте карточки!';
+            handArea.style.display = 'flex';
+            tableArea.style.display = 'none';
+
+            const handGrid = document.getElementById('playerHandGrid');
+            handGrid.innerHTML = '';
+
+            if (state.my_played_card) {
+                document.getElementById('handHint').innerText = 'Ты скинул карту! Ждём остальных игроков...';
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'meme-card selected';
+                cardDiv.innerHTML = `<img src="cart/${state.my_played_card}.png" alt="Карта">`;
+                handGrid.appendChild(cardDiv);
+            } else {
+                document.getElementById('handHint').innerText = 'Выбери самую смешную карточку под ситуацию:';
+                state.my_hand.forEach(cNum => {
+                    const cardDiv = document.createElement('div');
+                    cardDiv.className = 'meme-card';
+                    cardDiv.onclick = () => playCard(cNum);
+                    cardDiv.innerHTML = `<img src="cart/${cNum}.png" alt="Карта ${cNum}">`;
+                    handGrid.appendChild(cardDiv);
+                });
+            }
+        } else if (state.phase === 'voting' || state.phase === 'round_result') {
+            handArea.style.display = 'none';
+            tableArea.style.display = 'flex';
+
+            const isVoting = state.phase === 'voting';
+            document.getElementById('gamePhaseText').innerText = isVoting ? 'Голосование за лучший мем!' : 'Результаты раунда';
+            document.getElementById('btnSkipVote').style.display = (isVoting && !state.my_vote) ? 'inline-block' : 'none';
+
+            const grid = document.getElementById('tableCardsGrid');
+            grid.innerHTML = '';
+
+            state.revealed_cards.forEach(item => {
+                const wrap = document.createElement('div');
+                wrap.className = 'table-card-wrapper';
+
+                const isMyCard = item.player_id === playerId;
+                const votedForThis = state.my_vote === item.player_id;
+
+                let actionHtml = '';
+                if (isVoting) {
+                    if (isMyCard) {
+                        actionHtml = `<span style="font-size:13px; color:var(--text-muted);">Твоя карта</span>`;
+                    } else if (!state.my_vote) {
+                        actionHtml = `<button class="btn" style="padding:8px 16px; font-size:13px; width:100%;" onclick="voteCard('${item.player_id}')">Голосовать</button>`;
+                    } else if (votedForThis) {
+                        actionHtml = `<span style="color:var(--accent); font-weight:bold;">✔ Твой выбор</span>`;
+                    }
+                } else {
+                    actionHtml = `<div style="font-weight:800; color:var(--accent);">+${item.votes_count} балл(ов)</div>`;
+                }
+
+                wrap.innerHTML = `
+                    <div style="font-weight:700; font-size:14px;">${item.nick}</div>
+                    <img src="cart/${item.card}.png" alt="Мем">
+                    ${actionHtml}
+                `;
+                grid.appendChild(wrap);
+            });
+        }
+
+        renderLeaderboard('gameLeaderboard', state.players);
+    }
+
+    function renderLeaderboard(containerId, players) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+        const sorted = [...players].sort((a, b) => b.score - a.score);
+        sorted.forEach((p, idx) => {
+            const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
+            const statusIcon = p.has_played ? '✅' : '⏳';
+            const row = document.createElement('div');
+            row.className = 'player-row';
+            row.innerHTML = `
+                <div><b>${medal} ${p.nick}</b> <span style="font-size:12px;">${statusIcon}</span></div>
+                <div style="font-weight:900; color:var(--accent);">${p.score} б.</div>
+            `;
+            container.appendChild(row);
+        });
+    }
+</script>
+</body>
+</html>
