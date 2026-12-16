@@ -1,0 +1,92 @@
+app_title = MemClub — Битва Мемов
+logo_text = MEMCLUB
+logo_pill = SUPABASE LIVE
+status_ready = Supabase Realtime
+status_no_key = Впиши ключ Supabase
+cards_info_prefix = Карт в папке cart/:
+
+hero_title_prefix = Кидай мем и бери
+hero_title_accent = золото
+hero_sub = Собирай друзей по 4-значному коду комнаты через Supabase или добавляй ботов, кидай карточки по очереди и забирай баллы.
+
+btn_create_room = Создать комнату
+btn_join_room = Подключиться
+btn_settings = Настройки
+btn_back = Назад
+btn_cancel = Отмена
+btn_save = Сохранить
+btn_create_submit = Сохранить и создать
+btn_join_submit = Войти в комнату
+btn_copy_code = Скопировать код
+btn_add_bot = + Добавить бота
+btn_start_game = Старт игры
+btn_leave = Выйти
+btn_kick = Кикнуть
+btn_skip_vote = Пропустить голосование
+btn_vote = Голосовать
+btn_restart_lobby = Вернуться в лобби
+
+settings_title = Настройки профиля
+label_avatar = Аватарка (из галереи)
+label_nick = Никнейм
+placeholder_nick = Введи свой ник
+label_theme = Тема оформления
+theme_dark = Темная
+theme_light = Светлая
+theme_red = Красная
+theme_green = Зелёная
+theme_yellow = Желтая
+theme_purple = Фиолетовая
+
+create_title = Настройки комнаты
+label_rounds = Количество раундов (от 3 до 15):
+label_turn_time = Время хода игрока (секунды)
+label_vote_time = Время ожидания голосования (секунды)
+
+join_title = Подключиться к игре
+label_room_code = Введите 4-значный код комнаты
+hint_connecting = Подключаемся к комнате {code}...
+hint_requesting = Запрашиваем список игроков комнаты {code}...
+hint_not_found = Комната {code} не найдена или создатель вышел.
+
+lobby_code_label = КОД ДЛЯ ПОДКЛЮЧЕНИЯ
+lobby_players_title = Игроки в комнате ({count}/10)
+host_badge = ХОСТ
+bot_prefix = БОТ
+
+game_round_label = Раунд:
+game_turn_label = Сейчас ходит:
+game_turn_finishing = Завершение хода...
+game_situation_loading = Загрузка ситуации...
+phase_playing = Поочерёдный ход
+phase_voting = Голосование за лучший мем!
+phase_round_result = Результаты раунда
+live_table_title = Скинутые карточки на столе ({count})
+live_card_caption = {nick} скинул карту
+hand_played_hint = Ты скинул карту! Сейчас ходит: {player}
+hand_your_turn = ТВОЙ ХОД! Выбери карточку под ситуацию:
+hand_wait_turn = Жди очереди — сейчас ходит {player}
+vote_my_card = Твоя карта
+vote_chosen = ВЫБРАНО
+vote_points = +{count} балл(ов)
+leaderboard_title = Рейтинг игроков и очередь хода
+turn_badge = ХОДИТ
+played_badge = ГОТОВО
+wait_badge = ОЖИДАНИЕ
+score_suffix = б.
+
+gameover_title = Игра окончена!
+gameover_sub = Финальный рейтинг игроков:
+
+toast_no_key = Укажи SUPABASE_ANON_KEY в коде!
+toast_copied = Код {code} скопирован!
+toast_saved = Настройки сохранены!
+toast_bad_code = Код должен состоять из 4 цифр!
+toast_room_not_found = Комната {code} не найдена
+toast_kicked = Создатель комнаты кикнул вас!
+toast_player_joined = К комнате подключился {nick}
+toast_min_players = Нужно минимум 2 игрока (добавь бота или друга)!
+toast_not_your_turn = Сейчас ход другого игрока!
+fallback_card_title = МЕМ #{num}
+fallback_card_sub = cart/{num}.png
+default_situation = Когда забыл выключить утюг, но уже вышел из города
