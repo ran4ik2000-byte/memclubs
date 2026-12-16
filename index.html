@@ -314,7 +314,7 @@
         }
 
         .btn:disabled {
-            opacity: 0.6;
+            opacity: 0.55;
             cursor: not-allowed;
         }
 
@@ -492,6 +492,11 @@
             animation: popIn 0.3s ease;
         }
 
+        .player-row.active-turn {
+            border-color: var(--accent);
+            box-shadow: 0 0 14px var(--accent-soft);
+        }
+
         .player-info {
             display: flex;
             align-items: center;
@@ -539,10 +544,27 @@
             text-align: center;
             font-size: clamp(18px, 2.5vw, 24px);
             font-weight: 800;
-            margin-bottom: 24px;
+            margin-bottom: 18px;
             box-shadow: 0 12px 34px var(--accent-glow);
             animation: popIn 0.4s ease;
             line-height: 1.35;
+        }
+
+        .live-table-banner {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px 20px;
+            margin-bottom: 18px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .live-table-banner.has-cards {
+            display: flex;
         }
 
         .hand-grid {
@@ -562,7 +584,7 @@
             border-radius: 16px;
             overflow: hidden;
             cursor: pointer;
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, box-shadow 0.25s;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, box-shadow 0.25s, opacity 0.2s;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -571,11 +593,17 @@
             animation: popIn 0.35s ease;
         }
 
-        .meme-card:hover {
+        .meme-card:hover:not(.locked) {
             transform: translateY(-14px) scale(1.045);
             border-color: var(--accent);
             box-shadow: 0 16px 32px var(--accent-glow);
             z-index: 5;
+        }
+
+        .meme-card.locked {
+            opacity: 0.48;
+            cursor: not-allowed;
+            filter: grayscale(0.45);
         }
 
         .meme-card img {
@@ -705,7 +733,7 @@
     <div id="screen-menu" class="screen active">
         <div class="hero-banner">
             <h1 class="hero-title">Кидай мем и бери <span>золото</span></h1>
-            <p class="hero-sub">Собирай друзей по 4-значному коду комнаты через Supabase или добавляй ботов, кидай лучшие карточки и забирай баллы.</p>
+            <p class="hero-sub">Собирай друзей по 4-значному коду комнаты через Supabase или добавляй ботов, кидай карточки по очереди и забирай баллы.</p>
         </div>
         <div class="menu-buttons">
             <button class="btn" onclick="SoundFX.click(); showScreen('screen-create')">Создать комнату</button>
@@ -803,7 +831,7 @@
         <div class="game-header">
             <div>
                 <span style="color: var(--text-muted);">Раунд:</span> <b id="gameRound">1/5</b>
-                <span style="margin-left: 14px; color: var(--text-muted);">Первым ходит:</span> <b id="gameFirstPlayer" style="color: var(--accent);">...</b>
+                <span style="margin-left: 14px; color: var(--text-muted);">Сейчас ходит:</span> <b id="gameActiveTurnPlayer" style="color: var(--accent);">...</b>
             </div>
             <div id="gamePhaseText" style="font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px;">Выбор карты</div>
             <div class="timer-badge" id="gameTimer">30</div>
@@ -811,18 +839,26 @@
 
         <div class="situation-box" id="gameSituation">Загрузка ситуации...</div>
 
+        <!-- Видимые всем карты, которые уже скинули по очереди во время раунда -->
+        <div id="liveTableBanner" class="live-table-banner">
+            <div style="font-size: 13px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.6px;">
+                Скинутые карточки на столе (<span id="livePlayedCount">0</span>)
+            </div>
+            <div class="table-grid" id="liveTableCardsGrid"></div>
+        </div>
+
         <div id="tableArea" style="width: 100%; display: none; flex-direction: column; align-items: center; gap: 18px;">
             <div class="table-grid" id="tableCardsGrid"></div>
             <button id="btnSkipVote" class="btn btn-secondary" onclick="voteCard('skip')">Пропустить голосование</button>
         </div>
 
         <div id="handArea" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
-            <div style="margin-bottom: 10px; color: var(--text-muted); font-size: 14px; font-weight: 600;" id="handHint">Выбери самую смешную карточку под ситуацию:</div>
+            <div style="margin-bottom: 10px; color: var(--text-muted); font-size: 14px; font-weight: 700;" id="handHint">Очередь хода...</div>
             <div class="hand-grid" id="playerHandGrid"></div>
         </div>
 
         <div class="leaderboard">
-            <h3>🏆 Топ игроков по баллам</h3>
+            <h3>🏆 Топ игроков и очередь хода</h3>
             <div class="players-list" id="gameLeaderboard"></div>
         </div>
     </div>
@@ -846,7 +882,7 @@
     // НАСТРОЙКИ SUPABASE (вставь свой anon / publishable ключ)
     // =========================================================================
     const SUPABASE_URL = "https://wrmqhvgxpaqmvuamcklv.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_j2ZPcgbszrw2Zjo8d2AzBg_l7U6DII3";
+    const SUPABASE_ANON_KEY = "ВАШ-ANON-PUBLIC-KEY";
 
     const hasSupabaseConfig =
         SUPABASE_URL.startsWith("https://") &&
@@ -856,6 +892,27 @@
     const sbClient = hasSupabaseConfig
         ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
         : null;
+
+    const SESSION_STORAGE_KEY = "memclub_active_session_v1";
+
+    function saveSessionMeta(meta) {
+        try {
+            if (!meta) {
+                localStorage.removeItem(SESSION_STORAGE_KEY);
+            } else {
+                localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(meta));
+            }
+        } catch (e) {}
+    }
+
+    function loadSessionMeta() {
+        try {
+            const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+            return null;
+        }
+    }
 
     const SoundFX = {
         ctx: null,
@@ -915,17 +972,20 @@
         usedCards: [],
         playedCards: {},
         votes: {},
+        turnOrder: [],
+        currentTurnIdx: 0,
         shuffledSits: [],
         sitIndex: 0,
         tickerInterval: null,
         phaseTimeout: null,
+        botTurnTimeout: null,
         lobbySyncInterval: null,
         joinRetryInterval: null,
         joinTimeout: null,
         receivedFirstState: false,
 
         async openChannel(code, isHost, onSubscribed) {
-            await this.closeChannel();
+            await this.closeChannel(false);
             if (!sbClient) {
                 showToast('Укажи SUPABASE_ANON_KEY в коде!');
                 return false;
@@ -957,7 +1017,7 @@
             return true;
         },
 
-        async closeChannel() {
+        async closeChannel(clearSession = true) {
             this.clearTimers();
             if (this.channel && sbClient) {
                 try {
@@ -969,30 +1029,28 @@
             this.code = null;
             this.isHost = false;
             this.receivedFirstState = false;
+            if (clearSession) saveSessionMeta(null);
             setJoinHint('');
         },
 
         clearTimers() {
-            if (this.tickerInterval) {
-                clearInterval(this.tickerInterval);
-                this.tickerInterval = null;
-            }
-            if (this.phaseTimeout) {
-                clearTimeout(this.phaseTimeout);
-                this.phaseTimeout = null;
-            }
-            if (this.lobbySyncInterval) {
-                clearInterval(this.lobbySyncInterval);
-                this.lobbySyncInterval = null;
-            }
-            if (this.joinRetryInterval) {
-                clearInterval(this.joinRetryInterval);
-                this.joinRetryInterval = null;
-            }
-            if (this.joinTimeout) {
-                clearTimeout(this.joinTimeout);
-                this.joinTimeout = null;
-            }
+            [
+                this.tickerInterval,
+                this.lobbySyncInterval,
+                this.joinRetryInterval
+            ].forEach(id => { if (id) clearInterval(id); });
+            this.tickerInterval = null;
+            this.lobbySyncInterval = null;
+            this.joinRetryInterval = null;
+
+            [
+                this.phaseTimeout,
+                this.botTurnTimeout,
+                this.joinTimeout
+            ].forEach(id => { if (id) clearTimeout(id); });
+            this.phaseTimeout = null;
+            this.botTurnTimeout = null;
+            this.joinTimeout = null;
         },
 
         send(payload) {
@@ -1032,10 +1090,14 @@
             if (btn) btn.disabled = true;
             const code = String(Math.floor(1000 + Math.random() * 9000));
             const ok = await this.openChannel(code, true, () => {
+                saveSessionMeta({ code, isHost: true });
                 this.usedCards = [];
                 this.handsByPlayer = {};
                 this.playedCards = {};
                 this.votes = {};
+                this.turnOrder = [];
+                this.currentTurnIdx = 0;
+
                 this.roomData = {
                     code,
                     host_id: playerId,
@@ -1049,6 +1111,8 @@
                     current_round: 0,
                     current_situation: '',
                     first_player_id: playerId,
+                    active_turn_player_id: null,
+                    turn_order: [],
                     timer: 0,
                     players: [
                         { id: playerId, nick: profile.nick, avatar: profile.avatar, score: 0, is_bot: false, is_host: true, has_played: false, has_voted: false }
@@ -1057,7 +1121,6 @@
                 this.dealTo(playerId);
                 this.broadcastStateForAll();
 
-                // Периодически обновляем состояние лобби, чтобы новички всегда получали актуальный список
                 this.lobbySyncInterval = setInterval(() => {
                     if (this.isHost && this.roomData && this.roomData.phase === 'lobby') {
                         this.sendStateBroadcastOnly();
@@ -1068,13 +1131,13 @@
             if (!ok) return;
         },
 
-        async joinRoom(code) {
+        async joinRoom(code, isReconnect = false) {
             const btn = document.getElementById('btnJoinRoom');
             if (btn) btn.disabled = true;
-            setJoinHint(`Подключаемся к каналу комнаты ${code}...`);
+            if (!isReconnect) setJoinHint(`Подключаемся к комнате ${code}...`);
 
             const joinPayload = {
-                type: 'player_join',
+                type: isReconnect ? 'player_reconnect' : 'player_join',
                 player: {
                     id: playerId,
                     nick: profile.nick,
@@ -1088,11 +1151,11 @@
             };
 
             const ok = await this.openChannel(code, false, () => {
-                setJoinHint(`Запрашиваем состояние комнаты ${code}...`);
+                saveSessionMeta({ code, isHost: false });
+                if (!isReconnect) setJoinHint(`Запрашиваем список игроков комнаты ${code}...`);
                 this.send(joinPayload);
                 this.send({ type: 'request_sync' });
 
-                // Повторяем запрос каждые 1.2 сек, пока не придёт первое состояние от хоста
                 this.joinRetryInterval = setInterval(() => {
                     if (!this.receivedFirstState && this.code === code) {
                         this.send(joinPayload);
@@ -1101,19 +1164,72 @@
                         clearInterval(this.joinRetryInterval);
                         this.joinRetryInterval = null;
                     }
-                }, 1200);
+                }, 1100);
 
-                // Через 5.5 сек сообщаем, если комната не отвечает
                 this.joinTimeout = setTimeout(() => {
                     if (!this.receivedFirstState && this.code === code) {
-                        setJoinHint(`Комната ${code} не отвечает: проверь код, ключ Supabase или убедись, что создатель в комнате.`);
-                        showToast(`Комната ${code} не найдена или хост не в сети`);
+                        if (isReconnect) {
+                            saveSessionMeta(null);
+                            showScreen('screen-menu');
+                            setConnectionStatus('online', 'Supabase Realtime');
+                        } else {
+                            setJoinHint(`Комната ${code} не найдена или создатель вышел.`);
+                            showToast(`Комната ${code} не найдена`);
+                        }
                     }
-                }, 5500);
+                }, 5000);
             });
 
             if (btn) btn.disabled = false;
             if (!ok) return;
+        },
+
+        async tryRestoreSession() {
+            const meta = loadSessionMeta();
+            if (!meta || !meta.code || !sbClient) return;
+
+            if (meta.isHost) {
+                // Если обновлялся сам хост — переподключаемся к каналу и ждём/пробуем занять комнату
+                await this.openChannel(meta.code, true, () => {
+                    this.roomData = {
+                        code: meta.code,
+                        host_id: playerId,
+                        settings: { rounds: 5, turn_time: 30, vote_time: 20, total_cards: 15 },
+                        phase: 'lobby',
+                        current_round: 0,
+                        current_situation: '',
+                        first_player_id: playerId,
+                        active_turn_player_id: null,
+                        turn_order: [],
+                        timer: 0,
+                        players: [
+                            { id: playerId, nick: profile.nick, avatar: profile.avatar, score: 0, is_bot: false, is_host: true, has_played: false, has_voted: false }
+                        ]
+                    };
+                    this.dealTo(playerId);
+                    this.broadcastStateForAll();
+                    this.lobbySyncInterval = setInterval(() => {
+                        if (this.isHost && this.roomData && this.roomData.phase === 'lobby') {
+                            this.sendStateBroadcastOnly();
+                        }
+                    }, 2500);
+                });
+            } else {
+                await this.joinRoom(meta.code, true);
+            }
+        },
+
+        buildLivePlayedCards() {
+            return Object.entries(this.playedCards).map(([pid, card]) => {
+                const pl = this.roomData.players.find(x => x.id === pid);
+                const votesCount = Object.values(this.votes).filter(v => v === pid).length;
+                return {
+                    player_id: pid,
+                    nick: pl ? pl.nick : 'Игрок',
+                    card,
+                    votes_count: votesCount
+                };
+            });
         },
 
         handleIncoming(msg) {
@@ -1140,6 +1256,7 @@
                     my_hand: myHand,
                     my_played_card: myPlayed,
                     my_vote: myVote,
+                    live_played_cards: msg.live_played_cards || [],
                     revealed_cards: msg.revealed_cards || []
                 };
                 currentState = viewState;
@@ -1155,7 +1272,7 @@
 
             if (msg.type === 'kicked' && msg.target_id === playerId) {
                 showToast('Создатель комнаты кикнул вас!');
-                this.closeChannel();
+                this.closeChannel(true);
                 showScreen('screen-menu');
                 return;
             }
@@ -1171,27 +1288,70 @@
                 if (!this.roomData.players.some(p => p.id === msg.player.id)) {
                     this.roomData.players.push(msg.player);
                     this.dealTo(msg.player.id);
+                    showToast(`К комнате подключился ${msg.player.nick}`);
                 }
-                this.sendStateBroadcastOnly();
+                // Сразу рассылаем обновлённый список всем и досылаем повторно через 400мс для надёжности
+                this.broadcastStateForAll();
+                setTimeout(() => {
+                    if (this.isHost && this.roomData) this.sendStateBroadcastOnly();
+                }, 400);
+            } else if (msg.type === 'player_reconnect') {
+                const existing = this.roomData.players.find(p => p.id === msg.player.id);
+                if (existing) {
+                    existing.nick = msg.player.nick;
+                    existing.avatar = msg.player.avatar;
+                } else if (this.roomData.phase === 'lobby' && this.roomData.players.length < 10) {
+                    this.roomData.players.push(msg.player);
+                }
+                this.dealTo(msg.player.id);
+                this.broadcastStateForAll();
             } else if (msg.type === 'player_leave') {
                 this.roomData.players = this.roomData.players.filter(p => p.id !== msg.player_id);
                 delete this.handsByPlayer[msg.player_id];
                 delete this.playedCards[msg.player_id];
                 delete this.votes[msg.player_id];
-                this.sendStateBroadcastOnly();
+                this.turnOrder = this.turnOrder.filter(id => id !== msg.player_id);
+                if (this.roomData.phase === 'playing') {
+                    this.syncActiveTurnPointer();
+                    if (this.currentTurnIdx >= this.turnOrder.length) {
+                        this.startVotingPhase();
+                        return;
+                    }
+                }
+                this.broadcastStateForAll();
             } else if (msg.type === 'play_card') {
                 if (this.roomData.phase !== 'playing') return;
+                const activePid = this.turnOrder[this.currentTurnIdx];
+                // Строгая проверка очереди: ходить может только текущий игрок по очереди
+                if (msg.sender_id !== activePid) return;
                 if (this.playedCards[msg.sender_id]) return;
+
                 const hand = this.handsByPlayer[msg.sender_id] || [];
                 const idx = hand.indexOf(Number(msg.card));
-                if (idx !== -1) hand.splice(idx, 1);
+                if (idx !== -1) {
+                    hand.splice(idx, 1);
+                } else if (!hand.length) {
+                    return;
+                }
+
                 this.playedCards[msg.sender_id] = Number(msg.card);
                 const pl = this.roomData.players.find(p => p.id === msg.sender_id);
                 if (pl) pl.has_played = true;
+
+                this.currentTurnIdx += 1;
+                this.syncActiveTurnPointer();
+
+                // Сразу показываем скинутую карту всем игрокам
                 this.broadcastStateForAll();
 
-                if (Object.keys(this.playedCards).length >= this.roomData.players.length) {
-                    this.startVotingPhase();
+                if (this.currentTurnIdx >= this.turnOrder.length) {
+                    setTimeout(() => {
+                        if (this.roomData && this.roomData.phase === 'playing') {
+                            this.startVotingPhase();
+                        }
+                    }, 900);
+                } else {
+                    this.scheduleBotTurnIfNeeded();
                 }
             } else if (msg.type === 'vote_card') {
                 if (this.roomData.phase !== 'voting') return;
@@ -1204,6 +1364,36 @@
                 if (Object.keys(this.votes).length >= this.roomData.players.length) {
                     this.startRoundResultPhase();
                 }
+            }
+        },
+
+        syncActiveTurnPointer() {
+            this.roomData.turn_order = [...this.turnOrder];
+            this.roomData.active_turn_player_id = this.turnOrder[this.currentTurnIdx] || null;
+        },
+
+        scheduleBotTurnIfNeeded() {
+            if (this.botTurnTimeout) {
+                clearTimeout(this.botTurnTimeout);
+                this.botTurnTimeout = null;
+            }
+            if (!this.roomData || this.roomData.phase !== 'playing') return;
+            const activePid = this.turnOrder[this.currentTurnIdx];
+            if (!activePid) return;
+            const activePlayer = this.roomData.players.find(p => p.id === activePid);
+            if (activePlayer && activePlayer.is_bot) {
+                this.botTurnTimeout = setTimeout(() => {
+                    if (!this.roomData || this.roomData.phase !== 'playing') return;
+                    if (this.turnOrder[this.currentTurnIdx] !== activePid) return;
+                    const hand = this.handsByPlayer[activePid] || [];
+                    const card = hand.length ? hand[Math.floor(Math.random() * hand.length)] : 1;
+                    this.handleIncoming({
+                        type: 'play_card',
+                        room_code: this.code,
+                        sender_id: activePid,
+                        card
+                    });
+                }, 850);
             }
         },
 
@@ -1269,24 +1459,24 @@
             }
             this.roomData.current_situation = this.shuffledSits[this.sitIndex++];
 
+            // Строим очередь ходов начиная с первого игрока раунда
+            const ids = this.roomData.players.map(p => p.id);
+            const startIdx = Math.max(0, ids.indexOf(this.roomData.first_player_id));
+            this.turnOrder = [...ids.slice(startIdx), ...ids.slice(0, startIdx)];
+            this.currentTurnIdx = 0;
+            this.syncActiveTurnPointer();
+
             this.roomData.players.forEach(p => {
                 p.has_played = false;
                 p.has_voted = false;
                 this.dealTo(p.id);
-                if (p.is_bot) {
-                    const hand = this.handsByPlayer[p.id] || [];
-                    if (hand.length) {
-                        const chosen = hand.splice(Math.floor(Math.random() * hand.length), 1)[0];
-                        this.playedCards[p.id] = chosen;
-                        p.has_played = true;
-                    }
-                }
             });
 
             this.broadcastStateForAll();
+            this.scheduleBotTurnIfNeeded();
 
             this.tickerInterval = setInterval(() => {
-                if (!this.roomData) return;
+                if (!this.roomData || this.roomData.phase !== 'playing') return;
                 this.roomData.timer -= 1;
                 this.send({ type: 'timer_tick', timer: Math.max(0, this.roomData.timer) });
                 if (this.roomData.timer <= 0) {
@@ -1308,6 +1498,8 @@
                 }
             });
 
+            this.currentTurnIdx = this.turnOrder.length;
+            this.roomData.active_turn_player_id = null;
             this.roomData.phase = 'voting';
             this.roomData.timer = this.roomData.settings.vote_time;
 
@@ -1324,7 +1516,7 @@
             this.broadcastStateForAll();
 
             this.tickerInterval = setInterval(() => {
-                if (!this.roomData) return;
+                if (!this.roomData || this.roomData.phase !== 'voting') return;
                 this.roomData.timer -= 1;
                 this.send({ type: 'timer_tick', timer: Math.max(0, this.roomData.timer) });
                 if (this.roomData.timer <= 0) {
@@ -1362,8 +1554,11 @@
             this.handsByPlayer = {};
             this.playedCards = {};
             this.votes = {};
+            this.turnOrder = [];
+            this.currentTurnIdx = 0;
             this.roomData.phase = 'lobby';
             this.roomData.current_round = 0;
+            this.roomData.active_turn_player_id = null;
             this.roomData.players.forEach(p => {
                 p.score = 0;
                 p.has_played = false;
@@ -1375,27 +1570,20 @@
 
         buildRevealed() {
             if (!['voting', 'round_result'].includes(this.roomData.phase)) return [];
-            return Object.entries(this.playedCards).map(([pid, card]) => {
-                const pl = this.roomData.players.find(x => x.id === pid);
-                const votesCount = Object.values(this.votes).filter(v => v === pid).length;
-                return {
-                    player_id: pid,
-                    nick: pl ? pl.nick : 'Игрок',
-                    card,
-                    votes_count: votesCount
-                };
-            });
+            return this.buildLivePlayedCards();
         },
 
         sendStateBroadcastOnly() {
             if (!this.roomData) return;
             const revealed = this.buildRevealed();
+            const livePlayed = this.buildLivePlayedCards();
             this.send({
                 type: 'state_sync',
                 room: this.roomData,
                 hands: this.handsByPlayer,
                 played_cards: this.playedCards,
                 votes: this.votes,
+                live_played_cards: livePlayed,
                 revealed_cards: revealed
             });
         },
@@ -1403,12 +1591,14 @@
         broadcastStateForAll() {
             if (!this.roomData) return;
             const revealed = this.buildRevealed();
+            const livePlayed = this.buildLivePlayedCards();
             const packet = {
                 type: 'state_sync',
                 room: this.roomData,
                 hands: this.handsByPlayer,
                 played_cards: this.playedCards,
                 votes: this.votes,
+                live_played_cards: livePlayed,
                 revealed_cards: revealed
             };
             this.send(packet);
@@ -1422,6 +1612,8 @@
         await detectCardsInFolder();
         if (!hasSupabaseConfig) {
             setConnectionStatus('idle', 'Впиши ключ Supabase');
+        } else {
+            await SupabaseRoom.tryRestoreSession();
         }
     });
 
@@ -1584,7 +1776,7 @@
             showToast('Код должен состоять из 4 цифр!');
             return;
         }
-        SupabaseRoom.joinRoom(code);
+        SupabaseRoom.joinRoom(code, false);
     }
 
     function addBot() {
@@ -1607,7 +1799,7 @@
         if (!SupabaseRoom.isHost && SupabaseRoom.code) {
             SupabaseRoom.send({ type: 'player_leave', player_id: playerId });
         }
-        await SupabaseRoom.closeChannel();
+        await SupabaseRoom.closeChannel(true);
         currentState = null;
         setConnectionStatus(hasSupabaseConfig ? 'online' : 'idle', hasSupabaseConfig ? 'Supabase Realtime' : 'Впиши ключ Supabase');
         showScreen('screen-menu');
@@ -1615,6 +1807,10 @@
 
     function playCard(cardNum) {
         if (!currentState || currentState.phase !== 'playing' || currentState.my_played_card) return;
+        if (currentState.active_turn_player_id && currentState.active_turn_player_id !== playerId) {
+            showToast('Сейчас ход другого игрока!');
+            return;
+        }
         SoundFX.card();
         if (SupabaseRoom.isHost) {
             SupabaseRoom.handleIncoming({ type: 'play_card', room_code: SupabaseRoom.code, sender_id: playerId, card: cardNum });
@@ -1674,7 +1870,7 @@
             SoundFX.win();
             showScreen('screen-gameover');
             document.getElementById('btnRestartLobby').style.display = isHost ? 'block' : 'none';
-            renderLeaderboard('finalLeaderboard', state.players);
+            renderLeaderboard('finalLeaderboard', state.players, null);
             return;
         }
 
@@ -1683,37 +1879,67 @@
         document.getElementById('gameTimer').innerText = state.timer;
         document.getElementById('gameSituation').innerText = state.current_situation;
 
-        const firstP = state.players.find(p => p.id === state.first_player_id);
-        document.getElementById('gameFirstPlayer').innerText = firstP ? firstP.nick : '...';
+        const activeTurnPlayer = state.players.find(p => p.id === state.active_turn_player_id);
+        document.getElementById('gameActiveTurnPlayer').innerText = activeTurnPlayer
+            ? activeTurnPlayer.nick
+            : 'Завершение хода...';
 
         const handArea = document.getElementById('handArea');
         const tableArea = document.getElementById('tableArea');
+        const liveBanner = document.getElementById('liveTableBanner');
+        const liveGrid = document.getElementById('liveTableCardsGrid');
 
         if (state.phase === 'playing') {
-            document.getElementById('gamePhaseText').innerText = 'Кидайте карточки!';
+            document.getElementById('gamePhaseText').innerText = 'Поочерёдный ход';
             handArea.style.display = 'flex';
             tableArea.style.display = 'none';
 
+            // Показываем всем уже скинутые карты прямо в ходе раунда
+            const liveCards = state.live_played_cards || [];
+            document.getElementById('livePlayedCount').innerText = liveCards.length;
+            liveGrid.innerHTML = '';
+            if (liveCards.length > 0) {
+                liveBanner.classList.add('has-cards');
+                liveCards.forEach(item => {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'table-card-wrapper';
+                    wrap.innerHTML = `
+                        <div style="font-weight:800; font-size:14px;">${item.nick} скинул карту</div>
+                        ${renderCardContent(item.card)}
+                    `;
+                    liveGrid.appendChild(wrap);
+                });
+            } else {
+                liveBanner.classList.remove('has-cards');
+            }
+
+            const isMyTurn = !state.my_played_card && state.active_turn_player_id === playerId;
             const handGrid = document.getElementById('playerHandGrid');
             handGrid.innerHTML = '';
 
             if (state.my_played_card) {
-                document.getElementById('handHint').innerText = 'Ты скинул карту! Ждём остальных игроков...';
+                document.getElementById('handHint').innerText = `Ты скинул карту! Сейчас ходит: ${activeTurnPlayer ? activeTurnPlayer.nick : '...'}`;
                 const cardDiv = document.createElement('div');
                 cardDiv.className = 'meme-card selected';
                 cardDiv.innerHTML = renderCardContent(state.my_played_card);
                 handGrid.appendChild(cardDiv);
             } else {
-                document.getElementById('handHint').innerText = 'Выбери самую смешную карточку под ситуацию:';
+                document.getElementById('handHint').innerText = isMyTurn
+                    ? 'ТВОЙ ХОД! Выбери карточку под ситуацию:'
+                    : `Жди очереди — сейчас ходит ${activeTurnPlayer ? activeTurnPlayer.nick : 'другой игрок'}`;
+
                 state.my_hand.forEach(cNum => {
                     const cardDiv = document.createElement('div');
-                    cardDiv.className = 'meme-card';
-                    cardDiv.onclick = () => playCard(cNum);
+                    cardDiv.className = isMyTurn ? 'meme-card' : 'meme-card locked';
+                    if (isMyTurn) {
+                        cardDiv.onclick = () => playCard(cNum);
+                    }
                     cardDiv.innerHTML = renderCardContent(cNum);
                     handGrid.appendChild(cardDiv);
                 });
             }
         } else if (state.phase === 'voting' || state.phase === 'round_result') {
+            liveBanner.classList.remove('has-cards');
             handArea.style.display = 'none';
             tableArea.style.display = 'flex';
 
@@ -1753,20 +1979,21 @@
             });
         }
 
-        renderLeaderboard('gameLeaderboard', state.players);
+        renderLeaderboard('gameLeaderboard', state.players, state.active_turn_player_id);
     }
 
-    function renderLeaderboard(containerId, players) {
+    function renderLeaderboard(containerId, players, activeTurnPid) {
         const container = document.getElementById(containerId);
         container.innerHTML = '';
         const sorted = [...players].sort((a, b) => b.score - a.score);
         sorted.forEach((p, idx) => {
             const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
-            const statusIcon = p.has_played ? '✅' : '⏳';
+            const statusIcon = p.has_played ? '✅' : (p.id === activeTurnPid ? '🎯' : '⏳');
+            const isActive = p.id === activeTurnPid;
             const row = document.createElement('div');
-            row.className = 'player-row';
+            row.className = isActive ? 'player-row active-turn' : 'player-row';
             row.innerHTML = `
-                <div><b>${medal} ${p.nick}</b> <span style="font-size:12px;">${statusIcon}</span></div>
+                <div><b>${medal} ${p.nick}</b> <span style="font-size:12px;">${statusIcon}</span> ${isActive ? '<span style="font-size:11px;color:var(--accent);font-weight:800;margin-left:6px;">ХОДИТ</span>' : ''}</div>
                 <div style="font-weight:900; color:var(--accent); font-size:16px;">${p.score} б.</div>
             `;
             container.appendChild(row);
