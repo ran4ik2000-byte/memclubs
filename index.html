@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="data:,">
-    <title>MemClub — Битва Мемов</title>
+    <title>MemClub — Битва Мемов (Supabase)</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         :root {
             --bg-main: #09090e;
@@ -18,7 +19,7 @@
             --accent-soft: rgba(255, 42, 56, 0.14);
             --border: rgba(255, 255, 255, 0.09);
             --orb-1: rgba(255, 42, 56, 0.16);
-            --orb-2: rgba(124, 58, 237, 0.14);
+            --orb-2: rgba(62, 207, 142, 0.14);
         }
 
         [data-theme="light"] {
@@ -33,7 +34,7 @@
             --accent-soft: rgba(29, 110, 242, 0.12);
             --border: rgba(15, 23, 42, 0.1);
             --orb-1: rgba(29, 110, 242, 0.14);
-            --orb-2: rgba(14, 165, 233, 0.14);
+            --orb-2: rgba(16, 185, 129, 0.14);
         }
 
         [data-theme="red"] {
@@ -217,8 +218,14 @@
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            background: #22c55e;
-            box-shadow: 0 0 10px #22c55e;
+            background: #f59e0b;
+            box-shadow: 0 0 8px #f59e0b;
+            transition: all 0.3s;
+        }
+
+        .status-dot.online {
+            background: #3ecf8e;
+            box-shadow: 0 0 10px #3ecf8e;
             animation: pulseDot 2s infinite;
         }
 
@@ -670,22 +677,23 @@
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <span class="server-status">
                         <span id="statusDot" class="status-dot"></span>
-                        <span id="statusText">Готов к игре</span>
+                        <span id="statusText">Supabase Realtime</span>
                     </span>
                     <span id="cardsDetectedInfo" style="font-size: 12px; color: var(--text-muted);">• Загрузка карт...</span>
                 </div>
             </div>
         </div>
         <div class="logo-wrap">
-            <span class="logo-pill">LIVE ARENA</span>
+            <span class="logo-pill">SUPABASE LIVE</span>
             <div class="logo">MEMCLUB</div>
         </div>
     </div>
 
+    <!-- ГЛАВНОЕ МЕНЮ -->
     <div id="screen-menu" class="screen active">
         <div class="hero-banner">
             <h1 class="hero-title">Кидай мем и бери <span>золото</span></h1>
-            <p class="hero-sub">Собирай друзей или ботов, подбирай лучший панчлайн под ситуацию и забирай голоса зала.</p>
+            <p class="hero-sub">Собирай друзей по 4-значному коду комнаты через Supabase или добавляй ботов, кидай лучшие карточки и забирай баллы.</p>
         </div>
         <div class="menu-buttons">
             <button class="btn" onclick="SoundFX.click(); showScreen('screen-create')">Создать комнату</button>
@@ -694,6 +702,7 @@
         </div>
     </div>
 
+    <!-- НАСТРОЙКИ -->
     <div id="screen-settings" class="screen">
         <div class="panel">
             <h2>Настройки профиля</h2>
@@ -721,6 +730,7 @@
         </div>
     </div>
 
+    <!-- СОЗДАНИЕ КОМНАТЫ -->
     <div id="screen-create" class="screen">
         <div class="panel">
             <h2>Настройки комнаты</h2>
@@ -741,6 +751,7 @@
         </div>
     </div>
 
+    <!-- ПОДКЛЮЧЕНИЕ -->
     <div id="screen-join" class="screen">
         <div class="panel">
             <h2>Подключиться к игре</h2>
@@ -753,6 +764,7 @@
         </div>
     </div>
 
+    <!-- ЛОББИ -->
     <div id="screen-lobby" class="screen">
         <div class="panel" style="max-width: 620px;">
             <div class="room-code-box">
@@ -773,6 +785,7 @@
         </div>
     </div>
 
+    <!-- ИГРА -->
     <div id="screen-game" class="screen">
         <div class="game-header">
             <div>
@@ -801,6 +814,7 @@
         </div>
     </div>
 
+    <!-- ИТОГИ -->
     <div id="screen-gameover" class="screen">
         <div class="panel" style="max-width: 620px; text-align: center;">
             <h1 style="font-size: 34px; color: var(--accent); text-shadow: 0 0 24px var(--accent-glow);">🎉 Игра окончена!</h1>
@@ -815,7 +829,21 @@
 <div id="toast" class="toast">Уведомление</div>
 
 <script>
-    const SERVER_WS_URL = "wss://memclubs.onrender.com";
+    // =========================================================================
+    // НАСТРОЙКИ SUPABASE (вставь свой Project URL и anon / publishable ключ)
+    // =========================================================================
+    const SUPABASE_URL = "https://ВАШ-ПРОЕКТ.supabase.co";
+    const SUPABASE_ANON_KEY = "ВАШ-ANON-PUBLIC-KEY";
+
+    const hasSupabaseConfig =
+        SUPABASE_URL.startsWith("https://") &&
+        !SUPABASE_URL.includes("ВАШ-ПРОЕКТ") &&
+        SUPABASE_ANON_KEY.length > 20 &&
+        !SUPABASE_ANON_KEY.includes("ВАШ-ANON");
+
+    const sbClient = hasSupabaseConfig
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
 
     const SoundFX = {
         ctx: null,
@@ -864,276 +892,440 @@
     let selectedTheme = profile.theme;
     let availableCardNums = [];
     let loadedSituations = [];
-    let ws = null;
-    let pingInterval = null;
     let currentState = null;
 
-    const LocalEngine = {
-        active: false,
-        state: null,
-        timerId: null,
+    // Менеджер комнаты через Supabase Realtime Broadcast
+    const SupabaseRoom = {
+        channel: null,
+        code: null,
+        isHost: false,
+        roomData: null,
+        handsByPlayer: {},
         usedCards: [],
         playedCards: {},
         votes: {},
-        sitIndex: 0,
         shuffledSits: [],
+        sitIndex: 0,
+        tickerInterval: null,
+        phaseTimeout: null,
 
-        createRoom(settings) {
-            this.active = true;
-            this.stopTimer();
+        async openChannel(code, isHost, onSubscribed) {
+            await this.closeChannel();
+            if (!sbClient) {
+                showToast('Укажи SUPABASE_URL и SUPABASE_ANON_KEY в коде!');
+                return false;
+            }
+            this.code = code;
+            this.isHost = isHost;
+            setConnectionStatus('online', `Supabase • ${code}`);
+
+            const ch = sbClient.channel(`memclub_room_${code}`, {
+                config: { broadcast: { ack: false } }
+            });
+
+            ch.on('broadcast', { event: 'room_event' }, ({ payload }) => {
+                this.handleIncoming(payload);
+            });
+
+            this.channel = ch;
+
+            await new Promise((resolve) => {
+                ch.subscribe((status) => {
+                    if (status === 'SUBSCRIBED') {
+                        resolve();
+                    }
+                });
+            });
+
+            if (onSubscribed) await onSubscribed();
+            return true;
+        },
+
+        async closeChannel() {
+            this.clearTimers();
+            if (this.channel && sbClient) {
+                try {
+                    await sbClient.removeChannel(this.channel);
+                } catch (e) {}
+            }
+            this.channel = null;
+            this.roomData = null;
+            this.code = null;
+            this.isHost = false;
+        },
+
+        clearTimers() {
+            if (this.tickerInterval) {
+                clearInterval(this.tickerInterval);
+                this.tickerInterval = null;
+            }
+            if (this.phaseTimeout) {
+                clearTimeout(this.phaseTimeout);
+                this.phaseTimeout = null;
+            }
+        },
+
+        send(payload) {
+            if (!this.channel) return;
+            this.channel.send({
+                type: 'broadcast',
+                event: 'room_event',
+                payload: { ...payload, sender_id: playerId, room_code: this.code }
+            });
+        },
+
+        dealTo(pid) {
+            const maxC = Math.max(5, Number(this.roomData.settings.total_cards) || 15);
+            if (!this.handsByPlayer[pid]) this.handsByPlayer[pid] = [];
+            const hand = this.handsByPlayer[pid];
+            while (hand.length < 5) {
+                let pool = [];
+                for (let i = 1; i <= maxC; i++) {
+                    if (!this.usedCards.includes(i)) pool.push(i);
+                }
+                if (!pool.length) {
+                    const inHands = Object.values(this.handsByPlayer).flat();
+                    this.usedCards = [...inHands];
+                    for (let i = 1; i <= maxC; i++) {
+                        if (!this.usedCards.includes(i)) pool.push(i);
+                    }
+                    if (!pool.length) pool = [1, 2, 3, 4, 5];
+                }
+                const card = pool[Math.floor(Math.random() * pool.length)];
+                this.usedCards.push(card);
+                hand.push(card);
+            }
+        },
+
+        async createRoom(settings) {
             const code = String(Math.floor(1000 + Math.random() * 9000));
-            this.usedCards = [];
-            this.playedCards = {};
-            this.votes = {};
-            this.state = {
-                type: 'room_state',
-                code,
-                host_id: playerId,
-                settings: {
-                    rounds: Number(settings.rounds) || 5,
-                    turn_time: Number(settings.turn_time) || 30,
-                    vote_time: Number(settings.vote_time) || 20,
-                    total_cards: Math.max(5, Number(settings.total_cards) || 12)
-                },
-                phase: 'lobby',
-                current_round: 0,
-                current_situation: '',
-                first_player_id: playerId,
-                timer: 0,
-                players: [
-                    { id: playerId, nick: profile.nick, avatar: profile.avatar, score: 0, is_bot: false, is_host: true, has_played: false, has_voted: false, hand: [] },
-                    { id: 'bot_1', nick: '🤖 Мемолог', avatar: '', score: 0, is_bot: true, is_host: false, has_played: false, has_voted: false, hand: [] }
-                ],
-                my_hand: [],
-                my_played_card: null,
-                my_vote: null,
-                revealed_cards: []
-            };
-            this.dealAll();
-            this.pushState();
+            const ok = await this.openChannel(code, true, () => {
+                this.usedCards = [];
+                this.handsByPlayer = {};
+                this.playedCards = {};
+                this.votes = {};
+                this.roomData = {
+                    code,
+                    host_id: playerId,
+                    settings: {
+                        rounds: Number(settings.rounds) || 5,
+                        turn_time: Number(settings.turn_time) || 30,
+                        vote_time: Number(settings.vote_time) || 20,
+                        total_cards: Number(settings.total_cards) || 15
+                    },
+                    phase: 'lobby',
+                    current_round: 0,
+                    current_situation: '',
+                    first_player_id: playerId,
+                    timer: 0,
+                    players: [
+                        { id: playerId, nick: profile.nick, avatar: profile.avatar, score: 0, is_bot: false, is_host: true, has_played: false, has_voted: false }
+                    ]
+                };
+                this.dealTo(playerId);
+                this.broadcastStateForAll();
+            });
+            if (!ok) return;
+        },
+
+        async joinRoom(code) {
+            const ok = await this.openChannel(code, false, () => {
+                this.send({
+                    type: 'player_join',
+                    player: {
+                        id: playerId,
+                        nick: profile.nick,
+                        avatar: profile.avatar,
+                        score: 0,
+                        is_bot: false,
+                        is_host: false,
+                        has_played: false,
+                        has_voted: false
+                    }
+                });
+                showToast('Ожидание начала игры от создателя комнаты...');
+            });
+            if (!ok) return;
+        },
+
+        handleIncoming(msg) {
+            if (!msg || msg.room_code !== this.code) return;
+
+            if (msg.type === 'state_sync') {
+                const myHand = (msg.hands && msg.hands[playerId]) ? msg.hands[playerId] : [];
+                const myPlayed = msg.played_cards ? msg.played_cards[playerId] : null;
+                const myVote = msg.votes ? msg.votes[playerId] : null;
+
+                const viewState = {
+                    ...msg.room,
+                    my_hand: myHand,
+                    my_played_card: myPlayed,
+                    my_vote: myVote,
+                    revealed_cards: msg.revealed_cards || []
+                };
+                currentState = viewState;
+                renderRoomState(viewState);
+                return;
+            }
+
+            if (msg.type === 'timer_tick') {
+                const el = document.getElementById('gameTimer');
+                if (el) el.innerText = msg.timer;
+                return;
+            }
+
+            if (msg.type === 'kicked' && msg.target_id === playerId) {
+                showToast('Создатель комнаты кикнул вас!');
+                this.closeChannel();
+                showScreen('screen-menu');
+                return;
+            }
+
+            // Логика на стороне хоста
+            if (!this.isHost || !this.roomData) return;
+
+            if (msg.type === 'player_join') {
+                if (this.roomData.phase !== 'lobby') return;
+                if (this.roomData.players.length >= 10) return;
+                if (!this.roomData.players.some(p => p.id === msg.player.id)) {
+                    this.roomData.players.push(msg.player);
+                    this.dealTo(msg.player.id);
+                    this.broadcastStateForAll();
+                }
+            } else if (msg.type === 'player_leave') {
+                this.roomData.players = this.roomData.players.filter(p => p.id !== msg.player_id);
+                delete this.handsByPlayer[msg.player_id];
+                delete this.playedCards[msg.player_id];
+                delete this.votes[msg.player_id];
+                this.broadcastStateForAll();
+            } else if (msg.type === 'play_card') {
+                if (this.roomData.phase !== 'playing') return;
+                if (this.playedCards[msg.sender_id]) return;
+                const hand = this.handsByPlayer[msg.sender_id] || [];
+                const idx = hand.indexOf(Number(msg.card));
+                if (idx !== -1) hand.splice(idx, 1);
+                this.playedCards[msg.sender_id] = Number(msg.card);
+                const pl = this.roomData.players.find(p => p.id === msg.sender_id);
+                if (pl) pl.has_played = true;
+                this.broadcastStateForAll();
+
+                if (Object.keys(this.playedCards).length >= this.roomData.players.length) {
+                    this.startVotingPhase();
+                }
+            } else if (msg.type === 'vote_card') {
+                if (this.roomData.phase !== 'voting') return;
+                if (this.votes[msg.sender_id]) return;
+                this.votes[msg.sender_id] = msg.target_id;
+                const pl = this.roomData.players.find(p => p.id === msg.sender_id);
+                if (pl) pl.has_voted = true;
+                this.broadcastStateForAll();
+
+                if (Object.keys(this.votes).length >= this.roomData.players.length) {
+                    this.startRoundResultPhase();
+                }
+            }
         },
 
         addBot() {
-            if (!this.state || this.state.phase !== 'lobby' || this.state.players.length >= 10) return;
-            const names = ['Ботик', 'Шутник', 'КринжМастер', 'Сигма', 'Душнила', 'Рофлер'];
-            const idx = this.state.players.length;
-            const name = names[idx % names.length] + ' #' + idx;
-            this.state.players.push({
-                id: 'bot_' + Math.floor(1000 + Math.random() * 9000),
+            if (!this.isHost || !this.roomData || this.roomData.phase !== 'lobby' || this.roomData.players.length >= 10) return;
+            const botNames = ['Мемолог', 'Ботик', 'Шутник', 'КринжМастер', 'Сигма', 'Душнила', 'Рофлер'];
+            const idx = this.roomData.players.length;
+            const name = botNames[idx % botNames.length] + ' #' + idx;
+            const botId = 'bot_' + Math.floor(10000 + Math.random() * 90000);
+            this.roomData.players.push({
+                id: botId,
                 nick: '🤖 ' + name,
                 avatar: '',
                 score: 0,
                 is_bot: true,
                 is_host: false,
                 has_played: false,
-                has_voted: false,
-                hand: []
+                has_voted: false
             });
-            this.dealAll();
-            this.pushState();
+            this.dealTo(botId);
+            this.broadcastStateForAll();
         },
 
         kickPlayer(targetId) {
-            if (!this.state || targetId === playerId) return;
-            this.state.players = this.state.players.filter(p => p.id !== targetId);
-            this.pushState();
-        },
-
-        dealAll() {
-            const maxC = this.state.settings.total_cards;
-            this.state.players.forEach(p => {
-                while (p.hand.length < 5) {
-                    let pool = [];
-                    for (let i = 1; i <= maxC; i++) {
-                        if (!this.usedCards.includes(i)) pool.push(i);
-                    }
-                    if (!pool.length) {
-                        this.usedCards = this.state.players.flatMap(pl => pl.hand);
-                        for (let i = 1; i <= maxC; i++) {
-                            if (!this.usedCards.includes(i)) pool.push(i);
-                        }
-                        if (!pool.length) pool = [1, 2, 3, 4, 5];
-                    }
-                    const card = pool[Math.floor(Math.random() * pool.length)];
-                    this.usedCards.push(card);
-                    p.hand.push(card);
-                }
-            });
+            if (!this.isHost || !this.roomData || targetId === playerId) return;
+            this.send({ type: 'kicked', target_id: targetId });
+            this.roomData.players = this.roomData.players.filter(p => p.id !== targetId);
+            delete this.handsByPlayer[targetId];
+            this.broadcastStateForAll();
         },
 
         startGame() {
-            if (!this.state || this.state.players.length < 2) {
-                showToast('Нужно минимум 2 игрока!');
+            if (!this.isHost || !this.roomData) return;
+            if (this.roomData.players.length < 2) {
+                showToast('Нужно минимум 2 игрока (добавь бота или друга)!');
                 return;
             }
             this.shuffledSits = [...(loadedSituations.length ? loadedSituations : ["Когда забыл выключить утюг"])].sort(() => Math.random() - 0.5);
             this.sitIndex = 0;
-            const first = this.state.players[Math.floor(Math.random() * this.state.players.length)];
-            this.state.first_player_id = first.id;
+            const first = this.roomData.players[Math.floor(Math.random() * this.roomData.players.length)];
+            this.roomData.first_player_id = first.id;
             this.startRound(1);
         },
 
-        startRound(r) {
-            this.stopTimer();
-            if (r > this.state.settings.rounds) {
-                this.state.phase = 'game_over';
-                this.pushState();
+        startRound(roundNum) {
+            this.clearTimers();
+            if (!this.roomData) return;
+            if (roundNum > this.roomData.settings.rounds) {
+                this.roomData.phase = 'game_over';
+                this.broadcastStateForAll();
                 return;
             }
-            this.state.current_round = r;
+
+            this.roomData.current_round = roundNum;
+            this.roomData.phase = 'playing';
+            this.roomData.timer = this.roomData.settings.turn_time;
             this.playedCards = {};
             this.votes = {};
-            this.state.my_played_card = null;
-            this.state.my_vote = null;
-            this.state.revealed_cards = [];
-            this.dealAll();
 
             if (this.sitIndex >= this.shuffledSits.length) {
                 this.sitIndex = 0;
                 this.shuffledSits.sort(() => Math.random() - 0.5);
             }
-            this.state.current_situation = this.shuffledSits[this.sitIndex++];
-            this.state.phase = 'playing';
-            this.state.timer = this.state.settings.turn_time;
+            this.roomData.current_situation = this.shuffledSits[this.sitIndex++];
 
-            this.state.players.forEach(p => {
+            this.roomData.players.forEach(p => {
                 p.has_played = false;
                 p.has_voted = false;
-                if (p.is_bot && p.hand.length) {
-                    const c = p.hand.splice(Math.floor(Math.random() * p.hand.length), 1)[0];
-                    this.playedCards[p.id] = c;
-                    p.has_played = true;
+                this.dealTo(p.id);
+                if (p.is_bot) {
+                    const hand = this.handsByPlayer[p.id] || [];
+                    if (hand.length) {
+                        const chosen = hand.splice(Math.floor(Math.random() * hand.length), 1)[0];
+                        this.playedCards[p.id] = chosen;
+                        p.has_played = true;
+                    }
                 }
             });
 
-            this.pushState();
-            this.timerId = setInterval(() => {
-                this.state.timer -= 1;
-                const el = document.getElementById('gameTimer');
-                if (el) el.innerText = Math.max(0, this.state.timer);
-                if (this.state.timer <= 0) {
-                    this.finishPlayingPhase();
+            this.broadcastStateForAll();
+
+            this.tickerInterval = setInterval(() => {
+                if (!this.roomData) return;
+                this.roomData.timer -= 1;
+                this.send({ type: 'timer_tick', timer: Math.max(0, this.roomData.timer) });
+                if (this.roomData.timer <= 0) {
+                    this.startVotingPhase();
                 }
             }, 1000);
         },
 
-        playCard(cardNum) {
-            if (!this.active || this.state.phase !== 'playing' || this.state.my_played_card) return;
-            const me = this.state.players.find(p => p.id === playerId);
-            if (!me) return;
-            me.hand = me.hand.filter(c => c !== cardNum);
-            this.playedCards[playerId] = cardNum;
-            this.state.my_played_card = cardNum;
-            me.has_played = true;
-            this.pushState();
-            this.finishPlayingPhase();
-        },
+        startVotingPhase() {
+            this.clearTimers();
+            if (!this.roomData) return;
 
-        finishPlayingPhase() {
-            this.stopTimer();
-            this.state.players.forEach(p => {
-                if (!this.playedCards[p.id] && p.hand.length) {
-                    const c = p.hand.splice(0, 1)[0];
-                    this.playedCards[p.id] = c;
+            this.roomData.players.forEach(p => {
+                if (!this.playedCards[p.id]) {
+                    const hand = this.handsByPlayer[p.id] || [];
+                    const chosen = hand.length ? hand.splice(0, 1)[0] : 1;
+                    this.playedCards[p.id] = chosen;
                     p.has_played = true;
                 }
             });
 
-            this.state.phase = 'voting';
-            this.state.timer = this.state.settings.vote_time;
+            this.roomData.phase = 'voting';
+            this.roomData.timer = this.roomData.settings.vote_time;
 
-            this.state.players.forEach(p => {
+            this.roomData.players.forEach(p => {
                 if (p.is_bot) {
-                    const targets = this.state.players.filter(t => t.id !== p.id);
-                    if (targets.length) {
-                        this.votes[p.id] = targets[Math.floor(Math.random() * targets.length)].id;
+                    const candidates = this.roomData.players.filter(pl => pl.id !== p.id);
+                    if (candidates.length) {
+                        this.votes[p.id] = candidates[Math.floor(Math.random() * candidates.length)].id;
                         p.has_voted = true;
                     }
                 }
             });
 
-            this.rebuildRevealed();
-            this.pushState();
-            this.timerId = setInterval(() => {
-                this.state.timer -= 1;
-                const el = document.getElementById('gameTimer');
-                if (el) el.innerText = Math.max(0, this.state.timer);
-                if (this.state.timer <= 0) {
-                    this.finishVotingPhase();
+            this.broadcastStateForAll();
+
+            this.tickerInterval = setInterval(() => {
+                if (!this.roomData) return;
+                this.roomData.timer -= 1;
+                this.send({ type: 'timer_tick', timer: Math.max(0, this.roomData.timer) });
+                if (this.roomData.timer <= 0) {
+                    this.startRoundResultPhase();
                 }
             }, 1000);
         },
 
-        voteCard(targetId) {
-            if (!this.active || this.state.phase !== 'voting' || this.state.my_vote) return;
-            this.votes[playerId] = targetId;
-            this.state.my_vote = targetId;
-            const me = this.state.players.find(p => p.id === playerId);
-            if (me) me.has_voted = true;
-            this.rebuildRevealed();
-            this.pushState();
-            this.finishVotingPhase();
-        },
+        startRoundResultPhase() {
+            this.clearTimers();
+            if (!this.roomData) return;
 
-        rebuildRevealed() {
-            this.state.revealed_cards = Object.entries(this.playedCards).map(([pid, card]) => {
-                const pl = this.state.players.find(x => x.id === pid);
-                const votesCount = Object.values(this.votes).filter(v => v === pid).length;
-                return { player_id: pid, nick: pl ? pl.nick : 'Игрок', card, votes_count: votesCount };
-            });
-        },
-
-        finishVotingPhase() {
-            this.stopTimer();
             Object.values(this.votes).forEach(targetId => {
                 if (targetId && targetId !== 'skip') {
-                    const pl = this.state.players.find(x => x.id === targetId);
-                    if (pl) pl.score += 1;
+                    const target = this.roomData.players.find(p => p.id === targetId);
+                    if (target) target.score += 1;
                 }
             });
-            this.rebuildRevealed();
-            this.state.phase = 'round_result';
-            this.state.timer = 4;
-            this.pushState();
-            this.timerId = setInterval(() => {
-                this.state.timer -= 1;
-                const el = document.getElementById('gameTimer');
-                if (el) el.innerText = Math.max(0, this.state.timer);
-                if (this.state.timer <= 0) {
-                    this.startRound(this.state.current_round + 1);
+
+            this.roomData.phase = 'round_result';
+            this.roomData.timer = 5;
+            this.broadcastStateForAll();
+
+            this.phaseTimeout = setTimeout(() => {
+                if (this.roomData) {
+                    this.startRound(this.roomData.current_round + 1);
                 }
-            }, 1000);
+            }, 5000);
         },
 
         restartLobby() {
-            this.stopTimer();
+            if (!this.isHost || !this.roomData) return;
+            this.clearTimers();
             this.usedCards = [];
-            this.state.phase = 'lobby';
-            this.state.current_round = 0;
-            this.state.my_played_card = null;
-            this.state.my_vote = null;
-            this.state.players.forEach(p => { p.score = 0; p.hand = []; p.has_played = false; p.has_voted = false; });
-            this.dealAll();
-            this.pushState();
+            this.handsByPlayer = {};
+            this.playedCards = {};
+            this.votes = {};
+            this.roomData.phase = 'lobby';
+            this.roomData.current_round = 0;
+            this.roomData.players.forEach(p => {
+                p.score = 0;
+                p.has_played = false;
+                p.has_voted = false;
+                this.dealTo(p.id);
+            });
+            this.broadcastStateForAll();
         },
 
-        stop() {
-            this.active = false;
-            this.stopTimer();
+        buildRevealed() {
+            if (!['voting', 'round_result'].includes(this.roomData.phase)) return [];
+            return Object.entries(this.playedCards).map(([pid, card]) => {
+                const pl = this.roomData.players.find(x => x.id === pid);
+                const votesCount = Object.values(this.votes).filter(v => v === pid).length;
+                return {
+                    player_id: pid,
+                    nick: pl ? pl.nick : 'Игрок',
+                    card,
+                    votes_count: votesCount
+                };
+            });
         },
 
-        stopTimer() {
-            if (this.timerId) {
-                clearInterval(this.timerId);
-                this.timerId = null;
-            }
-        },
-
-        pushState() {
-            const me = this.state.players.find(p => p.id === playerId);
-            this.state.my_hand = me ? [...me.hand] : [];
-            currentState = this.state;
-            renderRoomState(this.state);
+        broadcastStateForAll() {
+            if (!this.roomData) return;
+            const revealed = this.buildRevealed();
+            this.send({
+                type: 'state_sync',
+                room: this.roomData,
+                hands: this.handsByPlayer,
+                played_cards: this.playedCards,
+                votes: this.votes,
+                revealed_cards: revealed
+            });
+            this.handleIncoming({
+                type: 'state_sync',
+                room_code: this.code,
+                room: this.roomData,
+                hands: this.handsByPlayer,
+                played_cards: this.playedCards,
+                votes: this.votes,
+                revealed_cards: revealed
+            });
         }
     };
 
@@ -1141,10 +1333,16 @@
         applyProfileUI();
         await loadSituationsTxt();
         await detectCardsInFolder();
+        if (!hasSupabaseConfig) {
+            setConnectionStatus('idle', 'Впиши ключи Supabase');
+        }
     });
 
-    function setConnectionStatus(label) {
-        document.getElementById('statusText').innerText = label;
+    function setConnectionStatus(mode, label) {
+        const dot = document.getElementById('statusDot');
+        const txt = document.getElementById('statusText');
+        dot.classList.toggle('online', mode === 'online');
+        txt.innerText = label;
     }
 
     function showToast(msg) {
@@ -1254,7 +1452,7 @@
 
     async function detectCardsInFolder() {
         const found = [];
-        for (let nextNum = 1; nextNum <= 15; nextNum++) {
+        for (let nextNum = 1; nextNum <= 20; nextNum++) {
             const exists = await new Promise(resolve => {
                 const img = new Image();
                 img.onload = () => resolve(true);
@@ -1275,96 +1473,7 @@
         if (availableCardNums.includes(cardNum)) {
             return `<img src="cart/${cardNum}.png" alt="Карта ${cardNum}">`;
         }
-        return `<div class="card-fallback-label">МЕМ #${cardNum}<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Добавь cart/${cardNum}.png</div></div>`;
-    }
-
-    function connectWithFallback(onServerOpen, onFallbackLocal) {
-        if (LocalEngine.active) {
-            onFallbackLocal();
-            return;
-        }
-        if (ws && ws.readyState === WebSocket.OPEN) {
-            onServerOpen();
-            return;
-        }
-
-        let settled = false;
-        let socket = null;
-
-        try {
-            socket = new WebSocket(`${SERVER_WS_URL}/ws/${playerId}`);
-        } catch (e) {
-            settled = true;
-            setConnectionStatus('Локальный движок');
-            onFallbackLocal();
-            return;
-        }
-
-        const guardTimer = setTimeout(() => {
-            if (!settled) {
-                settled = true;
-                try { socket.onclose = null; socket.onerror = null; socket.close(); } catch (e) {}
-                setConnectionStatus('Локальный движок');
-                onFallbackLocal();
-            }
-        }, 2200);
-
-        socket.onopen = () => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(guardTimer);
-            ws = socket;
-            setConnectionStatus('Онлайн (Render)');
-            if (pingInterval) clearInterval(pingInterval);
-            pingInterval = setInterval(() => {
-                if (ws && ws.readyState === WebSocket.OPEN) {
-                    ws.send(JSON.stringify({ action: 'ping' }));
-                }
-            }, 25000);
-            onServerOpen();
-        };
-
-        socket.onmessage = (event) => {
-            const data = JSON.parse(event.data);
-            if (data.type === 'pong') return;
-            if (data.type === 'error') {
-                showToast(data.message);
-            } else if (data.type === 'kicked') {
-                showToast('Создатель комнаты кикнул вас!');
-                closeSocketCleanly();
-                showScreen('screen-menu');
-            } else if (data.type === 'timer_tick') {
-                const el = document.getElementById('gameTimer');
-                if (el) el.innerText = data.timer;
-            } else if (data.type === 'room_state') {
-                currentState = data;
-                renderRoomState(data);
-            }
-        };
-
-        socket.onerror = () => {
-            if (!settled) {
-                settled = true;
-                clearTimeout(guardTimer);
-                setConnectionStatus('Локальный движок');
-                onFallbackLocal();
-            }
-        };
-
-        socket.onclose = () => {
-            clearTimeout(guardTimer);
-            if (pingInterval) clearInterval(pingInterval);
-        };
-    }
-
-    function closeSocketCleanly() {
-        if (pingInterval) clearInterval(pingInterval);
-        if (ws) {
-            ws.onclose = null;
-            ws.onerror = null;
-            ws.close();
-            ws = null;
-        }
+        return `<div class="card-fallback-label">МЕМ #${cardNum}<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">cart/${cardNum}.png</div></div>`;
     }
 
     function createRoom() {
@@ -1372,21 +1481,8 @@
         const rounds = Number(document.getElementById('inputRounds').value);
         const turnTime = Number(document.getElementById('inputTurnTime').value);
         const voteTime = Number(document.getElementById('inputVoteTime').value);
-        const effectiveCards = availableCardNums.length >= 5 ? availableCardNums.length : 12;
-        const settings = { rounds, turn_time: turnTime, vote_time: voteTime, total_cards: effectiveCards };
-
-        connectWithFallback(
-            () => {
-                ws.send(JSON.stringify({
-                    action: 'create_room',
-                    nick: profile.nick,
-                    avatar: profile.avatar,
-                    situations: loadedSituations,
-                    settings
-                }));
-            },
-            () => LocalEngine.createRoom(settings)
-        );
+        const effectiveCards = availableCardNums.length >= 5 ? availableCardNums.length : 15;
+        SupabaseRoom.createRoom({ rounds, turn_time: turnTime, vote_time: voteTime, total_cards: effectiveCards });
     }
 
     function joinRoom() {
@@ -1396,75 +1492,58 @@
             showToast('Код должен состоять из 4 цифр!');
             return;
         }
-        connectWithFallback(
-            () => {
-                ws.send(JSON.stringify({
-                    action: 'join_room',
-                    code,
-                    nick: profile.nick,
-                    avatar: profile.avatar
-                }));
-            },
-            () => showToast('Сервер Render офлайн: нажми «Создать комнату» для игры с ботами')
-        );
+        SupabaseRoom.joinRoom(code);
     }
 
     function addBot() {
         SoundFX.click();
-        if (LocalEngine.active) return LocalEngine.addBot();
-        if (ws && ws.readyState === WebSocket.OPEN) {
-            ws.send(JSON.stringify({ action: 'add_bot' }));
-        }
+        SupabaseRoom.addBot();
     }
 
     function kickPlayer(targetId) {
         SoundFX.click();
-        if (LocalEngine.active) return LocalEngine.kickPlayer(targetId);
-        if (ws && ws.readyState === WebSocket.OPEN) {
-            ws.send(JSON.stringify({ action: 'kick_player', target_id: targetId }));
-        }
+        SupabaseRoom.kickPlayer(targetId);
     }
 
     function startGame() {
         SoundFX.win();
-        if (LocalEngine.active) return LocalEngine.startGame();
-        if (ws && ws.readyState === WebSocket.OPEN) {
-            ws.send(JSON.stringify({ action: 'start_game' }));
-        }
+        SupabaseRoom.startGame();
     }
 
-    function leaveRoom() {
+    async function leaveRoom() {
         SoundFX.click();
-        LocalEngine.stop();
-        if (ws && ws.readyState === WebSocket.OPEN) {
-            ws.send(JSON.stringify({ action: 'leave_room' }));
+        if (!SupabaseRoom.isHost && SupabaseRoom.code) {
+            SupabaseRoom.send({ type: 'player_leave', player_id: playerId });
         }
-        closeSocketCleanly();
+        await SupabaseRoom.closeChannel();
         currentState = null;
-        setConnectionStatus('Готов к игре');
+        setConnectionStatus(hasSupabaseConfig ? 'online' : 'idle', hasSupabaseConfig ? 'Supabase Realtime' : 'Впиши ключи Supabase');
         showScreen('screen-menu');
     }
 
     function playCard(cardNum) {
         if (!currentState || currentState.phase !== 'playing' || currentState.my_played_card) return;
         SoundFX.card();
-        if (LocalEngine.active) return LocalEngine.playCard(cardNum);
-        ws.send(JSON.stringify({ action: 'play_card', card: cardNum }));
+        if (SupabaseRoom.isHost) {
+            SupabaseRoom.handleIncoming({ type: 'play_card', room_code: SupabaseRoom.code, sender_id: playerId, card: cardNum });
+        } else {
+            SupabaseRoom.send({ type: 'play_card', card: cardNum });
+        }
     }
 
     function voteCard(targetId) {
         if (!currentState || currentState.phase !== 'voting' || currentState.my_vote) return;
         SoundFX.vote();
-        if (LocalEngine.active) return LocalEngine.voteCard(targetId);
-        ws.send(JSON.stringify({ action: 'vote_card', target_id: targetId }));
+        if (SupabaseRoom.isHost) {
+            SupabaseRoom.handleIncoming({ type: 'vote_card', room_code: SupabaseRoom.code, sender_id: playerId, target_id: targetId });
+        } else {
+            SupabaseRoom.send({ type: 'vote_card', target_id: targetId });
+        }
     }
 
     function restartLobby() {
         SoundFX.click();
-        if (LocalEngine.active) return LocalEngine.restartLobby();
-        if (ws && ws.readyState === WebSocket.OPEN) {
-            ws.send(JSON.stringify({ action: 'restart_lobby' }));
-        }
+        SupabaseRoom.restartLobby();
     }
 
     function renderRoomState(state) {
